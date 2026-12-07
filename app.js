@@ -51,6 +51,7 @@
     comm: '<circle cx="9" cy="9" r="3.2" fill="currentColor"/><circle cx="17" cy="10" r="2.4" fill="currentColor"/><path d="M3 19.4c.6-3 2.9-4.6 6-4.6s5.4 1.6 6 4.6z" fill="currentColor"/><path d="M15.6 19.4c.4-2.2 1.9-3.4 4-3.4 1.9 0 3.3 1 3.6 3.4z" fill="currentColor"/>',
     dots: '<circle cx="12" cy="5" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="19" r="1.9" fill="currentColor"/>',
     camera: '<path d="M4 8.2h3l1.4-2h7.2l1.4 2h3a1.6 1.6 0 011.6 1.6v8a1.6 1.6 0 01-1.6 1.6H4A1.6 1.6 0 012.4 19.8v-8A1.6 1.6 0 014 8.2z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="14" r="3.3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+    image: '<rect x="3" y="4.6" width="18" height="14.8" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.4" cy="9.6" r="1.7" fill="currentColor"/><path d="M4 17.4l4.6-4.4 3.4 3.2 3-2.8 4.4 4z" fill="currentColor"/>',
     tick1: '<path d="M4 12.5l4 4 8-8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     tick2: '<path d="M2 12.5l4 4 8-8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 16.5l1.5 1.5 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     clip: '<path d="M16.5 7.5l-6.8 6.8a3 3 0 104.2 4.2l7-7a4.6 4.6 0 10-6.5-6.5l-7 7a6.2 6.2 0 108.8 8.8l5.6-5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
@@ -255,6 +256,13 @@
         '<div class="l2"><div class="last">' + esc(last) + '</div>' + (un ? '<i class="unread">' + un + '</i>' : '') + '</div></div></div>';
     }).join('');
   }
+  function stThumb(g) {
+    var list = (g && g.stories) || [];
+    var m = list.filter(function (x) { return x.media_path; }).slice(-1)[0];
+    if (!m) return '';
+    if (m.kind === 'video') return '<span class="st-thumb"><video src="' + esc(m.media_path) + '" muted playsinline preload="metadata"></video><i class="st-play">▶</i></span>';
+    return '<span class="st-thumb"><img src="' + esc(m.media_path) + '" alt=""></span>';
+  }
   function statusTab() {
     var mine = S.stories.filter(function (g) { return g.mine; })[0];
     var others = S.stories.filter(function (g) { return !g.mine; });
@@ -264,7 +272,8 @@
     var list = others.length ? others.map(function (g) {
       return '<div class="status-row" data-act="open-status" data-v="' + esc(g.account_id) + '">' +
         '<span class="ring ' + (g.unseen ? 'unseen' : 'seen') + '">' + av({ name: g.name, hue: g.hue, avatar_path: g.avatar_path }, 'md') + '</span>' +
-        '<div class="st-meta"><b>' + esc(g.name) + '</b><small>' + g.count + ' تحديث · ' + timeShort(new Date(g.last_at)) + '</small></div></div>';
+        '<div class="st-meta"><b>' + esc(g.name) + '</b><small>' + g.count + ' تحديث · ' + timeShort(new Date(g.last_at)) + '</small></div>' +
+        stThumb(g) + '</div>';
     }).join('') : '<div class="empty" style="margin-top:24px"><b>مفيش حالات جديدة</b>حالات أصحابك هتظهر هنا.</div>';
     return '<div class="status-wrap"><div class="st-title">الحالة</div>' + mineRow +
       '<div class="st-title" style="margin-top:18px">التحديثات</div>' + list + '</div>';
@@ -304,12 +313,17 @@
     var v = S.viewer, g = v.group, st = g.stories[v.idx];
     if (!st) { S.viewer = null; render(); return ''; }
     var bars = g.stories.map(function (_, i) {
-      return '<i><b class="' + (i < v.idx ? 'done' : '') + '" style="width:' + (i < v.idx ? '100%' : i === v.idx ? '40%' : '0') + '"></b></i>';
+      return '<i class="' + (i === v.idx ? 'cur' : '') + '"><b style="width:' + (i < v.idx ? '100%' : '0') + '"></b></i>';
     }).join('');
     var bg = ['#128C7E', '#1F6FB2', '#8E44AD', '#E67E22', '#2C3E50', '#C0392B'][st.bg % 6];
     var content = st.kind === 'text' || !st.media_path
-      ? '<div class="story-card" style="background:' + bg + '">' + esc(st.body || '') + '</div>'
-      : (st.kind === 'image' ? '<img class="story-media" src="' + esc(st.media_path) + '" alt="">' : '<div class="story-card" style="background:#000">فيديو</div>');
+      ? '<div class="story-card" style="background:' + bg + '">' + esc(st.body || '') + '</div>' +
+        (st.caption ? '<div class="st-cap-line">' + esc(st.caption) + '</div>' : '')
+      : (st.kind === 'video'
+        ? '<video class="story-media" src="' + esc(st.media_path) + '" autoplay playsinline loop></video>' +
+          (st.body ? '<div class="st-cap-line">' + esc(st.body) + '</div>' : '')
+        : '<img class="story-media" src="' + esc(st.media_path) + '" alt="">' +
+          (st.body ? '<div class="st-cap-line">' + esc(st.body) + '</div>' : ''));
     var footer = v.mine
       ? '<div class="vfoot docked"><div class="dock-head"><b>شوهدت بواسطة ' + (st.views || 0) + '</b><div class="spacer"></div>' +
         '<button class="dock-ic" data-act="story-del" data-v="' + esc(st.id) + '" aria-label="حذف">✕</button></div><div class="dock-list" id="dock-list"></div></div>'
@@ -323,12 +337,32 @@
       '<div class="stage">' + content + '<div class="tap l" data-act="story-prev"></div><div class="tap r" data-act="story-next"></div></div>' +
       footer + '</div>';
   }
+  function stopViewerTicker() { if (S.vTimer) { clearInterval(S.vTimer); S.vTimer = null; } }
+  function startViewerTicker() {
+    stopViewerTicker();
+    var v = S.viewer; if (!v) return;
+    var st = v.group.stories[v.idx]; if (!st) return;
+    var bar = document.querySelector('.viewer .bars i.cur b'); if (!bar) return;
+    var dur = st.kind === 'video' ? 15000 : 5000;
+    var t0 = Date.now();
+    S.vTimer = setInterval(function () {
+      var p = Math.min(1, (Date.now() - t0) / dur);
+      if (bar) bar.style.width = (p * 100) + '%';
+      if (p >= 1) {
+        stopViewerTicker();
+        if (!S.viewer) return;
+        if (S.viewer.idx < S.viewer.group.stories.length - 1) { S.viewer.idx++; renderViewer(); }
+        else { S.viewer = null; render(); loadStories(); }
+      }
+    }, 60);
+  }
   function renderViewer() {
     var old = document.querySelector('.viewer'); if (old) old.remove();
-    if (!S.viewer) return;
+    if (!S.viewer) { stopViewerTicker(); return; }
     var html = storyViewScreen(); if (!html) return;
     var d = document.createElement('div'); d.innerHTML = html; document.body.appendChild(d.firstChild);
     markViewed();
+    startViewerTicker();
     if (S.viewer && S.viewer.mine) loadViewers();
   }
   async function loadViewers() {
@@ -345,17 +379,79 @@
   }
   function postStatusSheet() {
     var bgs = ['#128C7E', '#1F6FB2', '#8E44AD', '#E67E22', '#2C3E50', '#C0392B'];
-    sheet('<div class="sheet-head"><h2>حالة جديدة</h2><div class="spacer"></div><button class="tb-btn" data-act="sheet-close" style="background:none">✕</button></div>' +
-      '<div class="sheet-body"><div id="st-prev" class="story-card" style="background:' + bgs[0] + ';min-height:120px;margin-bottom:12px">اكتب حالتك…</div>' +
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button><h2>حالة جديدة</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body">' +
+      '<div class="st-pick-row">' +
+        '<button class="st-pick" data-act="st-cam">' + svg(IC.camera, 'icon') + '<span>الكاميرا</span></button>' +
+        '<button class="st-pick" data-act="st-gal">' + svg(IC.image, 'icon') + '<span>المعرض</span></button>' +
+      '</div>' +
+      '<div id="st-prev" class="story-card" style="background:' + bgs[0] + ';min-height:120px;margin-bottom:12px">اكتب حالتك…</div>' +
       '<textarea id="st-body" rows="3" style="width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit" placeholder="اكتب حاجة…"></textarea>' +
       '<div class="story-bgs" id="st-bgs">' + bgs.map(function (c, i) { return '<button data-act="st-bg" data-v="' + i + '" style="background:' + c + '" class="' + (i === 0 ? 'on' : '') + '"></button>'; }).join('') + '</div>' +
-      '<button class="btn" data-act="st-post" style="margin-top:14px">نشر الحالة</button></div>', 'sheet-status');
+      '<button class="btn" data-act="st-post" style="margin-top:14px">نشر الحالة</button>' +
+      '<div class="fine" style="text-align:center;margin-top:10px;color:var(--muted);font-size:12px">صورة لحد ٥ ميجا · فيديو لحد ٣٠ ثانية و١٦ ميجا</div>' +
+      '</div>' +
+      '<input type="file" id="st-cam-in" accept="image/*,video/*" capture="environment" hidden>' +
+      '<input type="file" id="st-gal-in" accept="image/*,video/*" hidden>', 'sheet-status');
     var ta = document.querySelector('#st-body');
     if (ta) ta.addEventListener('input', function () { var pv = document.querySelector('#st-prev'); if (pv) pv.textContent = ta.value.trim() || 'اكتب حالتك…'; });
+    ['st-cam-in', 'st-gal-in'].forEach(function (id) {
+      var f = document.getElementById(id);
+      if (f) f.addEventListener('change', function () { if (f.files && f.files[0]) { stPreview(f.files[0]); f.value = ''; } });
+    });
+  }
+
+  function stCheck(file) {
+    return new Promise(function (res) {
+      if (!file) { res({ ok: false, msg: 'مفيش ملف' }); return; }
+      var isVid = file.type.indexOf('video') === 0;
+      if (!isVid && file.type.indexOf('image') !== 0) { res({ ok: false, msg: 'الملف ده مش صورة ولا فيديو' }); return; }
+      if (!isVid && file.size > 5 * 1024 * 1024) { res({ ok: false, msg: 'الصورة كبيرة، أقصى حجم ٥ ميجا' }); return; }
+      if (isVid && file.size > 16 * 1024 * 1024) { res({ ok: false, msg: 'الفيديو كبير، أقصى حجم ١٦ ميجا' }); return; }
+      if (!isVid) { res({ ok: true }); return; }
+      var v = document.createElement('video'); v.preload = 'metadata';
+      var done = false;
+      v.onloadedmetadata = function () {
+        if (done) return; done = true;
+        var d = v.duration || 0;
+        if (d > 30.5) res({ ok: false, msg: 'الفيديو أطول من ٣٠ ثانية' });
+        else res({ ok: true, dur: d });
+      };
+      v.onerror = function () { if (done) return; done = true; res({ ok: false, msg: 'الفيديو مش مقروء، جرب ملف تاني' }); };
+      setTimeout(function () { if (!done) { done = true; res({ ok: false, msg: 'الفيديو مش مقروء، جرب ملف تاني' }); } }, 8000);
+      v.src = URL.createObjectURL(file);
+    });
+  }
+
+  function closePreview() {
+    var d = document.getElementById('st-prev-screen'); if (d) d.remove();
+    S._stFile = null;
+  }
+
+  function stPreview(file) {
+    stCheck(file).then(function (r) {
+      if (!r.ok) { toast(r.msg); return; }
+      S._stFile = file;
+      var isVid = file.type.indexOf('video') === 0;
+      var url = URL.createObjectURL(file);
+      var media = isVid
+        ? '<video id="st-prev-vid" src="' + url + '" autoplay playsinline loop controls></video>'
+        : '<img src="' + url + '" alt="">';
+      var d = document.createElement('div');
+      d.className = 'st-prev-screen'; d.id = 'st-prev-screen';
+      d.innerHTML = '<div class="stp-top">' +
+        '<button class="tb-btn" data-act="st-prev-again" style="background:rgba(255,255,255,.16);color:#fff" aria-label="اختيار تاني">' + svg(IC.back, 'icon sm') + '</button>' +
+        '<div class="spacer"></div>' +
+        '<button class="tb-btn" data-act="st-prev-close" style="background:rgba(255,255,255,.16);color:#fff" aria-label="إلغاء">✕</button></div>' +
+        '<div class="stp-stage">' + media + '</div>' +
+        '<div class="stp-foot"><div class="stp-cap"><input id="st-cap" placeholder="أضف تعليق…" autocomplete="off"></div>' +
+        '<button class="stp-send" data-act="st-prev-send" aria-label="إرسال">' + svg(IC.send, 'icon') + '</button></div>';
+      document.body.appendChild(d);
+    });
   }
   function chatScreen() {
     var c = S.chat;
-    return '<div class="chat"><div class="chat-head"><button class="tb-btn" data-act="close-chat" style="background:none;width:36px" aria-label="رجوع">' + svg(IC.back, 'icon') + '</button>' +
+    return '<div class="chat"><div class="chat-head"><button class="tb-btn" data-act="close-chat" class="tb-btn back-btn" aria-label="رجوع">' + svg(IC.back, 'icon') + '</button>' +
       av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'sm') +
       '<div class="who"><div class="n">' + esc(c.other_name) + '</div><div class="st">' + esc(lastSeen(c.other_last_seen)) + '</div></div>' +
       '<button class="tb-btn" data-act="call-soon" aria-label="مكالمة">' + svg(IC.calls, 'icon sm') + '</button>' +
@@ -374,7 +470,7 @@
     var body = d.msgs.map(function (m) {
       return '<div class="bub ' + (m[0] === 'out' ? 'out' : 'in') + '"><div class="txt">' + esc(m[1]) + '</div><div class="foot"><span>' + esc(m[2]) + '</span>' + (m[0] === 'out' ? '<span class="tick">' + svg(IC.tick2, 'tick') + '</span>' : '') + '</div></div>';
     }).join('');
-    return '<div class="chat"><div class="chat-head"><button class="tb-btn" data-act="close-demo" style="background:none;width:36px" aria-label="رجوع">' + svg(IC.back, 'icon') + '</button>' +
+    return '<div class="chat"><div class="chat-head"><button class="tb-btn" data-act="close-demo" class="tb-btn back-btn" aria-label="رجوع">' + svg(IC.back, 'icon') + '</button>' +
       av({ name: d.name, hue: d.hue, avatar_path: d.photo }, 'sm') + '<div class="who"><div class="n">' + esc(d.name) + '</div><div class="st">محادثة تجريبية</div></div>' +
       '<button class="tb-btn" data-act="call-soon" aria-label="مكالمة">' + svg(IC.calls, 'icon sm') + '</button>' +
       '<button class="tb-btn" data-act="main-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button></div>' +
@@ -427,7 +523,7 @@
       return '<button class="chat-row" data-act="start-chat" data-v="' + esc(p.id) + '">' + av({ name: p.name, hue: p.hue, avatar_path: p.avatar_path }, 'md') +
         '<div class="meta"><div class="l1"><div class="name">' + esc(p.name) + '</div></div><div class="l2"><div class="last">+' + esc(p.phone) + '</div></div></div></button>';
     }).join('') : '<div class="empty"><b>مفيش حد مسجل غيرك</b>لما حد يعمل حساب في WhatsAppi هيظهر هنا.</div>';
-    sheet('<div class="sheet-head"><h2>محادثة جديدة</h2><div class="spacer"></div><button class="tb-btn" data-act="sheet-close" style="background:none">' + svg(IC.close, 'icon sm') + '</button></div><div class="sheet-body" style="padding:0">' + body + '</div>', 'sheet-new');
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button><h2>محادثة جديدة</h2><div class="spacer"></div></div><div class="sheet-body" style="padding:0">' + body + '</div>', 'sheet-new');
   }
   function mainMenu() {
     sheet('<div class="sheet-body" style="padding-top:8px">' +
@@ -462,6 +558,22 @@
       case 'send': sendMsg(); break;
       case 'attach': { var fi = document.querySelector('#media-in'); if (fi) { fi.value = ''; fi.click(); } break; }
       case 'post-status': postStatusSheet(); break;
+      case 'st-cam': { var ci = document.getElementById('st-cam-in'); if (ci) { ci.value = ''; ci.click(); } break; }
+      case 'st-gal': { var gi = document.getElementById('st-gal-in'); if (gi) { gi.value = ''; gi.click(); } break; }
+      case 'st-prev-close': closePreview(); break;
+      case 'st-prev-again': closePreview(); setTimeout(function () { var g2 = document.getElementById('st-gal-in'); if (g2) { g2.value = ''; g2.click(); } }, 120); break;
+      case 'st-prev-send': {
+        var pf = S._stFile; if (!pf) { toast('اختار صورة أو فيديو الأول'); break; }
+        var cap = (document.getElementById('st-cap') || {}).value || '';
+        var pkind = pf.type.indexOf('video') === 0 ? 'video' : 'image';
+        toast('جاري الرفع…');
+        try {
+          var purl = await uploadMedia(pf);
+          await api('story_post', { p_token: S.token, p_kind: pkind, p_body: (cap.trim() || null), p_bg: 0, p_media: purl });
+          closePreview(); closeSheets(); toast('اتنشرت'); loadStories();
+        } catch (e) { toast('الحالة منتشرتش، جرب تاني'); }
+        break;
+      }
       case 'st-bg': {
         S._stBg = Number(val);
         document.querySelectorAll('#st-bgs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === String(val)); });
@@ -477,7 +589,7 @@
       }
       case 'open-status': openStatus(val); break;
       case 'open-status-mine': openMyStatus(); break;
-      case 'close-viewer': S.viewer = null; render(); loadStories(); break;
+      case 'close-viewer': stopViewerTicker(); S.viewer = null; render(); loadStories(); break;
       case 'story-next': {
         if (!S.viewer) break;
         if (S.viewer.idx < S.viewer.group.stories.length - 1) { S.viewer.idx++; renderViewer(); }
@@ -509,6 +621,10 @@
     }
   });
 
+  if (/WhatsAppiApp/.test(navigator.userAgent)) {
+    document.documentElement.style.setProperty('--sat', '26px');
+    document.documentElement.style.setProperty('--sab', '12px');
+  }
   var savedTheme = localStorage.getItem('wa_theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
   boot();
 })();
