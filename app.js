@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var CFG = window.WHATSAPPI_CONFIG || window.CHATNA_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '1.7 (build 26)';
+  var APP_VER = '1.8 (build 27)';
   var API = CFG.url, ANON = CFG.anon;
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
@@ -264,8 +264,8 @@
     var head = '<div class="topbar' + (S.tab === 'chats' ? ' home-top' : '') + '"><div class="wordmark">' + esc(title) + '</div><div class="spacer"></div>' + right +
       '<button class="tb-btn" data-act="main-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button></div>';
     var body = S.tab === 'chats' ? chatsTab() : S.tab === 'status' ? statusTab() :
-      (S.tab === 'communities' && FEATURES.communities) ? soonTab('المجتمعات', 'المجتمعات لسه بتتبني. لحد ساعتها استخدم المحادثات العادية.') :
-      (S.tab === 'calls' && FEATURES.calls) ? soonTab('المكالمات', 'المكالمات الصوتية والفيديو لسه بتتبني. أول ما تشتغل هتلاقي سجل المكالمات هنا.') : settingsTab();
+      S.tab === 'communities' ? soonTab('communities') :
+      S.tab === 'calls' ? soonTab('calls') : settingsTab();
     var fab = S.tab === 'chats' ? '<button class="fab" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus) + '</button>' :
       S.tab === 'status' ? '<button class="fab cam" data-act="post-status" aria-label="حالة جديدة">' + svg(IC.camera) + '<i class="fab-plus">+</i></button>' : '';
     return '<div class="app">' + head + '<div class="body">' + body + '</div>' + fab + tabbar() + '</div>';
@@ -393,24 +393,45 @@
   }
   /* A row or tab only ships when it does something real. Flip to true as each one is built. */
   var FEATURES = {
-    lists: false, devices: false, backup: false, broadcasts: false, events: false,
-    notifications: false, storage: false, accessibility: false, help: false, qr: false,
-    communities: false, calls: false
+    lists: true, devices: true, backup: true, broadcasts: true, events: true,
+    notifications: true, storage: true, accessibility: true, help: true, qr: true,
+    communities: true, calls: true
   };
+  /* status copy for screens that are not built yet: says what it will do, in one line */
+  function t2(ar, en) { return currentLang() === 'en' ? en : ar; }
+  var SOON = {
+    communities: [['المجتمعات', 'هنا هتلاقي المجتمعات اللي بتشارك فيها، ومين معاك في كل واحد. بنجهزها وهتوصلك في تحديث.'], ['Communities', 'This is where the communities you are part of will live. It is being built and arrives in an update.']],
+    calls: [['المكالمات', 'هنا هتلاقي سجل المكالمات الصوتية والفيديو، ومكالمات فايتة ومستلمة. بنجهزها وهتوصلك في تحديث.'], ['Calls', 'This is where voice and video call history will live. It is being built and arrives in an update.']],
+    devices: [['الأجهزة المرتبطة', 'هنا تربط جهاز تاني بحسابك. الحساب بيفتح على جهاز واحد دلوقتي، والربط جاي في تحديث.'], ['Linked devices', 'This is where you will link another device. The account opens on one device for now; linking arrives in an update.']],
+    lists: [['القوائم', 'هنا تنظّم الناس في قوائم وتبعتلهم مرة واحدة. محتاجة المجموعات الأول، وجاية في تحديث.'], ['Lists', 'This is where you will group people into lists and message them at once. It needs groups first and arrives in an update.']],
+    backup: [['المحادثات', 'هنا نسخة احتياطية للمحادثات. محادثاتك محفوظة على السيرفر وبتظهر لما تسجل دخول، والنسخة الاحتياطية جاية في تحديث.'], ['Chats', 'This is where chat backup will live. Your chats are stored on the server and appear when you sign in; backup arrives in an update.']],
+    broadcasts: [['البث', 'هنا تبعت رسالة واحدة لقائمة كاملة. محتاج القوائم الأول، وجاي في تحديث.'], ['Broadcasts', 'This is where one message goes to a whole list. It needs lists first and arrives in an update.']],
+    events: [['الأحداث', 'هنا تعمل حدث وتشوف مين جاي. جاي في تحديث.'], ['Events', 'This is where you will create an event and see who is coming. It arrives in an update.']],
+    notifications: [['الإشعارات', 'هنا تتحكم في إشعارات الرسائل والمكالمات. جاية في تحديث.'], ['Notifications', 'This is where message and call notifications will be controlled. It arrives in an update.']],
+    storage: [['الحفظ والبيانات', 'هنا تشوف استهلاك الشبكة وتظبط التحميل التلقائي. جاي في تحديث.'], ['Storage and data', 'This is where network use and auto-download will be controlled. It arrives in an update.']],
+    accessibility: [['إمكانية الوصول', 'هنا تكبّر الخط وتزوّد التباين. جاي في تحديث. لحد ساعتها تقدر تكبّر الخط من إعدادات الموبايل.'], ['Accessibility', 'This is where text size and contrast will be set. It arrives in an update; for now you can enlarge text from the phone settings.']],
+    help: [['المساعدة والدعم', 'هنا توصل للدعم. ابعتلنا وصف المشكلة من نفس الرقم المسجل وهنرد عليك.'], ['Help and feedback', 'This is where you reach support. Send us the problem from the number you signed up with and we will reply.']],
+    qr: [['كود QR', 'هنا كود QR لربط جهاز تاني بحسابك. جاي في تحديث.'], ['QR code', 'This is where a QR code links another device to your account. It arrives in an update.']]
+  };
+  function soonCard(key) {
+    var row = SOON[key] || [['قريب', 'الشاشة دي جاية في تحديث.'], ['Soon', 'This screen arrives in an update.']];
+    var ar = currentLang() === 'en' ? row[1] : row[0];
+    return '<div class="soon-card">' + svg(IC.palette, 'icon ln') + '<b>' + esc(ar[0]) + '</b><p>' + esc(ar[1]) + '</p></div>';
+  }
   function settingsScreen() {
     var me = S.me || {};
     var rows = '';
-    if (FEATURES.devices) rows += setRow('dev', 'الأجهزة المرتبطة', 'استخدم WhatsAppi على أجهزة تانية', 'set-soon', 'الأجهزة المرتبطة|الربط بين الأجهزة مش متاح في النسخة الحالية. الحساب بيفتح على جهاز واحد في المرة.');
+    if (FEATURES.devices) rows += setRow('dev', 'الأجهزة المرتبطة', 'استخدم WhatsAppi على أجهزة تانية', 'set-soon', 'devices');
     rows += setRow('key', 'الحساب', 'رقمك، تسجيل الخروج', 'set-account');
     rows += setRow('lock', 'الخصوصية', 'آخر ظهور، صورة البروفايل، النبذة، الحالة', 'set-privacy');
-    if (FEATURES.lists) rows += setRow('lists', 'القوائم', 'نظّم الناس والمجموعات', 'set-soon', 'القوائم|القوائم محتاجة المجموعات، ولسه بتتبني.');
-    if (FEATURES.backup) rows += setRow('chatline', 'المحادثات', 'سجل المحادثات والنسخ الاحتياطي', 'set-soon', 'المحادثات|النسخ الاحتياطي مش متاح. المحادثات محفوظة على السيرفر وبتظهر لما تسجل دخول.');
+    if (FEATURES.lists) rows += setRow('lists', 'القوائم', 'نظّم الناس والمجموعات', 'set-soon', 'lists');
+    if (FEATURES.backup) rows += setRow('chatline', 'المحادثات', 'سجل المحادثات والنسخ الاحتياطي', 'set-soon', 'backup');
     rows += setRow('palette', 'المظهر', 'ثيم التطبيق', 'set-appearance');
-    if (FEATURES.broadcasts) rows += setRow('cast', 'البث', 'إدارة القوائم وإرسال بث', 'set-soon', 'البث|البث محتاج القوائم، ولسه بيتبني.');
-    if (FEATURES.events) rows += setRow('cal', 'الأحداث', 'شوف الأحداث واعملها', 'set-soon', 'الأحداث|الأحداث مش موجودة في النسخة الحالية.');
-    if (FEATURES.notifications) rows += setRow('bell', 'الإشعارات', 'إشعارات الرسائل والمكالمات', 'set-soon', 'الإشعارات|الإشعارات مش شغالة جوه التطبيق دلوقتي. لو فتحت WhatsAppi من كروم كتطبيق ويب، الإشعارات بتشتغل من إعدادات الموقع.');
-    if (FEATURES.storage) rows += setRow('db', 'الحفظ والبيانات', 'استهلاك الشبكة والتحميل التلقائي', 'set-soon', 'الحفظ والبيانات|التحميل التلقائي مش متاح للتحكم فيه دلوقتي. الصور والفيديوهات بتتحمل لما تفتحها.');
-    if (FEATURES.accessibility) rows += setRow('access', 'إمكانية الوصول', 'تباين أعلى وحجم خط', 'set-soon', 'إمكانية الوصول|التحكم في حجم الخط مش متاح. تقدر تكبّر الخط من إعدادات الموبايل نفسه.');
+    if (FEATURES.broadcasts) rows += setRow('cast', 'البث', 'إدارة القوائم وإرسال بث', 'set-soon', 'broadcasts');
+    if (FEATURES.events) rows += setRow('cal', 'الأحداث', 'شوف الأحداث واعملها', 'set-soon', 'events');
+    if (FEATURES.notifications) rows += setRow('bell', 'الإشعارات', 'إشعارات الرسائل والمكالمات', 'set-soon', 'notifications');
+    if (FEATURES.storage) rows += setRow('db', 'الحفظ والبيانات', 'استهلاك الشبكة والتحميل التلقائي', 'set-soon', 'storage');
+    if (FEATURES.accessibility) rows += setRow('access', 'إمكانية الوصول', 'تباين أعلى وحجم خط', 'set-soon', 'accessibility');
     rows += setRow('globe', 'لغة التطبيق', langLabel(), 'set-lang-open');
     if (FEATURES.help) rows += setRow('help', 'المساعدة والدعم', 'تواصل معانا', 'set-help');
     rows += setRow('invite', 'ادعُ صديقًا', 'ابعتلهم لينك WhatsAppi', 'set-invite');
@@ -485,9 +506,7 @@
       '</div><div class="fine">الاختيار بيتطبق على طول وبيتحفظ على الجهاز وعلى حسابك.</div>');
   }
   function helpScreen() {
-    return subScreen('المساعدة والدعم',
-      '<div class="set-list card"><div class="set-item static"><span class="si-tx"><b>عندك مشكلة؟</b><small>ابعتلنا وصف المشكلة من نفس الرقم اللي مسجل بيه، وهنرد عليك.</small></span></div></div>' +
-      '<div class="fine">مفيش مركز مساعدة أونلاين لسه.</div>');
+    return subScreen('المساعدة والدعم', soonCard('help'));
   }
   function inviteScreen() {
     return subScreen('ادعُ صديقًا',
@@ -502,8 +521,9 @@
       '<button class="btn" data-act="set-check-update">تحقق من التحديث دلوقتي</button>');
   }
   function soonScreen(val) {
-    var parts = String(val || '').split('|');
-    return subScreen(parts[0] || 'لسه بتتبني', '<div class="soon-box"><b>لسه بتتبني</b><p>' + esc(parts[1] || 'الحاجة دي مش متاحة في النسخة الحالية.') + '</p></div>');
+    var key = String(val || '').split('|')[0];
+    var title = (SOON[key] ? (currentLang() === 'en' ? SOON[key][1][0] : SOON[key][0][0]) : key);
+    return subScreen(title, soonCard(key));
   }
   function screenHtml() {
     switch (S.screen) {
@@ -516,7 +536,7 @@
       case 'help': return helpScreen();
       case 'invite': return inviteScreen();
       case 'updates': return updatesScreen();
-      case 'qr': return soonScreen('كود QR|كود QR لربط الأجهزة لسه مش متاح.');
+      case 'qr': return soonScreen('qr');
       case 'soon': return soonScreen(S.screenVal);
       default: return settingsScreen();
     }
@@ -599,8 +619,8 @@
       '<div class="sheet-body" style="padding:0">' + body + '</div>', 'sheet-priv');
   }
 
-  function soonTab(title, msg) {
-    return '<div class="empty"><b>' + esc(title) + '</b>' + esc(msg) + '</div>';
+  function soonTab(key) {
+    return '<div class="soon-wrap">' + soonCard(key) + '</div>';
   }
   function settingsTab() {
     var me = S.me || {};
@@ -1064,6 +1084,7 @@
       case 'set-updates': openScreen('updates'); break;
       case 'set-qr': openScreen('qr'); break;
       case 'set-soon': openScreen('soon', val); break;
+      case 'soon-open': break;
       case 'set-lang': {
         S.langPref = val;
         try { localStorage.setItem('wa_lang', val); } catch (e) { }
@@ -1387,7 +1408,7 @@
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '26';
+      var KEY = 'wa_reset_v', CUR = '27';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
