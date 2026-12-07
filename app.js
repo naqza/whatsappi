@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var CFG = window.WHATSAPPI_CONFIG || window.CHATNA_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '1.8 (build 30)';
+  var APP_VER = '1.8 (build 31)';
   var API = CFG.url, ANON = CFG.anon;
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
@@ -1426,7 +1426,7 @@
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '30';
+      var KEY = 'wa_reset_v', CUR = '31';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
