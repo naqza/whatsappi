@@ -235,6 +235,7 @@
     if (S.chat) { root.innerHTML = chatScreen(); renderMsgs(); wireComposer(); return; }
     root.innerHTML = shell();
     if (S.tab === 'chats' && !S.screen) wireHome();
+    localize(root);
     syncBack();
   }
   function shell() {
@@ -364,6 +365,11 @@
   }
   async function loadSettings() {
     try { S.settings = await api('my_settings', { p_token: S.token }); } catch (e) { S.settings = S.settings || null; }
+    if (S.settings && S.settings.lang && S.settings.lang !== S.langPref) {
+      S.langPref = S.settings.lang;
+      try { localStorage.setItem('wa_lang', S.settings.lang); } catch (e) { }
+      applyLang();
+    }
   }
   function settingsScreen() {
     var me = S.me || {};
@@ -440,9 +446,17 @@
       '</div><div class="fine">الوضع الغامق بيتحفظ على الجهاز.</div>');
   }
   function langScreen() {
+    var cur = S.langPref || localStorage.getItem('wa_lang') || 'ar';
+    function row(v, label, sub) {
+      return '<button class="set-item" data-act="set-lang" data-v="' + v + '"><span class="si-tx"><b>' + label + '</b>' +
+        (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (cur === v ? '<span class="set-val">✓</span>' : '') + '</button>';
+    }
     return subScreen('لغة التطبيق',
-      '<div class="set-list card"><div class="set-item static"><span class="si-tx"><b>العربية</b><small>اللغة الوحيدة المتاحة دلوقتي. الإنجليزية هتتضاف بعدين.</small></span>' +
-      '<span class="set-val">مختارة</span></div></div>');
+      '<div class="set-list card">' +
+      row('ar', 'العربية', 'من اليمين للشمال') +
+      row('en', 'English', 'Left to right') +
+      row('device', 'حسب الجهاز', 'بيتبع لغة الموبايل') +
+      '</div><div class="fine">الاختيار بيتطبق على طول وبيتحفظ على الجهاز وعلى حسابك.</div>');
   }
   function helpScreen() {
     return subScreen('المساعدة والدعم',
@@ -597,6 +611,7 @@
     if (!S.viewer) { stopViewerTicker(); return; }
     var html = storyViewScreen(); if (!html) return;
     var d = document.createElement('div'); d.innerHTML = html; document.body.appendChild(d.firstChild);
+    localize(document.body);
     markViewed();
     startViewerTicker();
     if (S.viewer && S.viewer.mine) loadViewers();
@@ -747,6 +762,7 @@
     var d = document.createElement('div'); d.className = 'sheet-dim'; d.setAttribute('data-act', 'sheet-close');
     var s = document.createElement('div'); s.className = 'sheet bottom'; s.id = id || 'sheet-x'; s.innerHTML = html;
     document.body.appendChild(d); document.body.appendChild(s);
+    localize(s);
     syncBack();
   }
   function closeSheets() {
@@ -799,6 +815,14 @@
       case 'set-updates': openScreen('updates'); break;
       case 'set-qr': openScreen('qr'); break;
       case 'set-soon': openScreen('soon', val); break;
+      case 'set-lang': {
+        S.langPref = val;
+        try { localStorage.setItem('wa_lang', val); } catch (e) { }
+        applyLang();
+        try { S.settings = await api('set_lang', { p_token: S.token, p_lang: val }); } catch (e) { }
+        render(); toast('اتحفظ');
+        break;
+      }
       case 'set-priv-sheet': privSheet(val); break;
       case 'set-priv': {
         var pv = String(val).split('|');
@@ -966,6 +990,112 @@
       location.replace(location.pathname + '?hard=' + Date.now());
     }
   }, 1200);
+
+  /* ---------- language ---------- */
+  var EN = {
+    'المحادثات':'Chats','التحديثات':'Updates','المجتمعات':'Communities','المكالمات':'Calls',
+    'الحالة':'Status','حالتي':'My status','أضف حالة':'Add status','شارك فكرة':'Share a thought',
+    'آخر التحديثات':'Recent updates','مفيش حالات جديدة':'No new statuses','حالات أصحابك هتظهر هنا.':'Your contacts’ statuses show up here.',
+    'الكل':'All','غير مقروء':'Unread','ابحث':'Search','محادثة جديدة':'New chat','المزيد':'More',
+    'الإعدادات':'Settings','سجل الأخطاء':'Error log','لو حصلت مشكلة ابعتلنا ده':'If something breaks, send us this',
+    'إلغاء':'Cancel','رجوع':'Back','حذف':'Delete','قفل':'Close','إرسال':'Send','إرفاق':'Attach',
+    'حالة جديدة':'New status','اكتب حالتك…':'Type your status…','اكتب حاجة…':'Type something…','نشر الحالة':'Post status',
+    'الكاميرا':'Camera','المعرض':'Gallery','أضف تعليق…':'Add a caption…','اختيار تاني':'Choose another',
+    'صورة لحد ٥ ميجا · فيديو لحد ٣٠ ثانية و١٦ ميجا':'Image up to 5 MB · video up to 30s and 16 MB',
+    'شوهدت بواسطة ':'Seen by ','لسه محدش شاف الحالة':'No views yet','محادثة تجريبية':'Demo chat',
+    'البروفايل':'Profile','الاسم':'Name','النبذة':'About','حفظ':'Save',
+    'الصورة والاسم والنبذة بيظهروا في المحادثات والتحديثات على طول.':'Your photo, name and about show in chats and updates right away.',
+    'الخصوصية':'Privacy','آخر ظهور':'Last seen','صورة البروفايل':'Profile photo',
+    'مين يشوف آخر مرة كنت متصل':'Who can see when you were last online','مين يشوف صورتك':'Who can see your photo',
+    'مين يشوف النبذة بتاعتك':'Who can see your about','مين يشوف تحديثات الحالة':'Who can see your status updates',
+    'الاختيار بيتطبق فعلاً: اللي مش مسموح له مش هيشوف الحاجة في التطبيق بتاعه.':'This is enforced: people who are not allowed will not see it in their app.',
+    'الكل':'All','جهات الاتصال':'My contacts','لا أحد':'Nobody',
+    'الحساب':'Account','رقم الموبايل':'Phone number','كلمة السر':'Password',
+    'متخزنة مشفرة على السيرفر. تغييرها من هنا لسه مش متاح.':'Stored hashed on the server. Changing it from here is not available yet.',
+    'تسجيل الخروج':'Log out','تسجيل الخروج بيمسح الجلسة من الجهاز ويرجعك لشاشة الدخول.':'Logging out clears the session on this device and returns you to the sign-in screen.',
+    'المظهر':'Appearance','الوضع الغامق':'Dark mode','مشغل':'On','مقفول':'Off','الوضع الغامق بيتحفظ على الجهاز.':'Dark mode is saved on this device.',
+    'لغة التطبيق':'App language','العربية':'العربية','English':'English','حسب الجهاز':'Follow device','مختارة':'Selected',
+    'لغة التطبيق دلوقتي':'App language now',
+    'المساعدة والدعم':'Help and feedback','عندك مشكلة؟':'Something wrong?',
+    'ابعتلنا وصف المشكلة من نفس الرقم اللي مسجل بيه، وهنرد عليك.':'Send us the problem from the number you signed up with and we will reply.',
+    'مفيش مركز مساعدة أونلاين لسه.':'There is no online help centre yet.',
+    'ادعُ صديقًا':'Invite a friend','لينك WhatsAppi':'WhatsAppi link','انسخ اللينك':'Copy link','شارك اللينك':'Share link',
+    'تحديثات التطبيق':'App updates','النسخة الحالية':'Current version','التحديث':'Updates',
+    'التطبيق بيحدّث نفسه لما تفتحه وهو متصل.':'The app updates itself when you open it online.',
+    'تحقق من التحديث دلوقتي':'Check for updates now',
+    'الأجهزة المرتبطة':'Linked devices','استخدم WhatsAppi على أجهزة تانية':'Use WhatsAppi on other devices',
+    'الربط بين الأجهزة مش متاح في النسخة الحالية. الحساب بيفتح على جهاز واحد في المرة.':'Linking devices is not available in this version. The account opens on one device at a time.',
+    'رقمك، تسجيل الخروج':'Your number, log out','آخر ظهور، صورة البروفايل، النبذة، الحالة':'Last seen, profile photo, about, status',
+    'القوائم':'Lists','نظّم الناس والمجموعات':'Organise people and groups','القوائم محتاجة المجموعات، ولسه بتتبني.':'Lists need groups, which are still being built.',
+    'سجل المحادثات والنسخ الاحتياطي':'Chat history and backup','النسخ الاحتياطي مش متاح. المحادثات محفوظة على السيرفر وبتظهر لما تسجل دخول.':'Backup is not available. Chats are stored on the server and appear when you sign in.',
+    'البث':'Broadcasts','إدارة القوائم وإرسال بث':'Manage lists and send broadcasts','البث محتاج القوائم، ولسه بيتبني.':'Broadcasts need lists, which are still being built.',
+    'الأحداث':'Events','شوف الأحداث واعملها':'View and manage events','الأحداث مش موجودة في النسخة الحالية.':'Events are not in this version.',
+    'الإشعارات':'Notifications','إشعارات الرسائل والمكالمات':'Message and call notifications',
+    'الإشعارات مش شغالة جوه التطبيق دلوقتي. لو فتحت WhatsAppi من كروم كتطبيق ويب، الإشعارات بتشتغل من إعدادات الموقع.':'Notifications do not work inside the app yet. If you open WhatsAppi in Chrome as a web app, they work from the site settings.',
+    'الحفظ والبيانات':'Storage and data','استهلاك الشبكة والتحميل التلقائي':'Network usage and auto-download',
+    'التحميل التلقائي مش متاح للتحكم فيه دلوقتي. الصور والفيديوهات بتتحمل لما تفتحها.':'Auto-download cannot be controlled yet. Photos and videos load when you open them.',
+    'إمكانية الوصول':'Accessibility','تباين أعلى وحجم خط':'Higher contrast and text size',
+    'التحكم في حجم الخط مش متاح. تقدر تكبّر الخط من إعدادات الموبايل نفسه.':'Text size cannot be changed here. You can enlarge it from the phone settings.',
+    'لسه بتتبني':'Still being built','الحاجة دي مش متاحة في النسخة الحالية.':'This is not available in the current version.',
+    'كود QR لربط الأجهزة لسه مش متاح.':'QR linking for devices is not available yet.',
+    'مفيش محادثات لسه':'No chats yet','اضغط الزرار الأخضر وابدأ شات مع أي حد مسجل في WhatsAppi.':'Tap the green button and start a chat with anyone on WhatsAppi.',
+    'محادثات تجريبية للعرض، مش بيانات حقيقية. ابدأ شات حقيقي من الزرار الأخضر.':'Demo chats for display, not real data. Start a real chat from the green button.',
+    'تجريبي':'Demo','دي محادثة تجريبية. ابدأ شات حقيقي من الزرار الأخضر.':'This is a demo chat. Start a real chat from the green button.',
+    'ابدأ المحادثة':'Start the conversation','ابعت أول رسالة، وهيظهر هنا على طول.':'Send the first message and it shows up here.',
+    'مفيش حد مسجل غيرك':'Nobody else is registered','لما حد يعمل حساب في WhatsAppi هيظهر هنا.':'When someone signs up for WhatsAppi they show up here.',
+    'رسالة':'Message','متصل الآن':'online','آخر ظهور مش معروف':'last seen unknown',
+    'المجتمعات لسه بتتبني. لحد ساعتها استخدم المحادثات العادية.':'Communities are still being built. Use normal chats until then.',
+    'المكالمات الصوتية والفيديو لسه بتتبني. أول ما تشتغل هتلاقي سجل المكالمات هنا.':'Voice and video calls are still being built. The call log will appear here once they work.',
+    'المكالمات هتتبني في التحديث الجاي':'Calls are coming in the next update',
+    'دخول':'Sign in','اعمل حساب':'Create account','اسمك':'Your name','رقم الموبايل':'Phone number',
+    'اكتب رقم موبايل مصري صح، مثال 01012345678':'Enter a valid Egyptian mobile number, e.g. 01012345678',
+    'كلمة السر لازم 6 حروف أو أرقام على الأقل':'Password must be at least 6 characters',
+    'اكتب اسمك':'Enter your name',
+    'شات بسيط وسريع، برقم موبايلك':'A simple fast chat, with your phone number',
+    'بتسجل برقم موبايلك وكلمة سر، وكل حد مسجل في WhatsAppi تقدر تعمل معاه شات.':'Sign up with your phone number and a password; you can chat with anyone registered on WhatsAppi.',
+    'لو معندكش حساب، اضغط حساب جديد فوق.':'If you have no account, tap Create account above.',
+    'مفيش نت':'No connection','اتأكد من الاتصال وجرب تاني':'Check your connection and try again','جرب تاني':'Try again'
+  };
+  var DEVICE_EN = function () {
+    try { return (navigator.language || 'ar').toLowerCase().indexOf('ar') !== 0; } catch (e) { return false; }
+  };
+  function currentLang() {
+    var l = S.langPref || localStorage.getItem('wa_lang') || 'ar';
+    if (l === 'device') return DEVICE_EN() ? 'en' : 'ar';
+    return l === 'en' ? 'en' : 'ar';
+  }
+  function applyLang() {
+    var l = currentLang();
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl';
+  }
+  function translateNode(n) {
+    var raw = n.nodeValue; if (!raw) return;
+    var key = raw.trim(); if (!key) return;
+    var hit = EN[key];
+    if (hit && hit !== key) {
+      var lead = raw.slice(0, raw.indexOf(key[0]));
+      var trail = raw.slice(raw.indexOf(key[0]) + key.length);
+      n.nodeValue = lead + hit + trail;
+    }
+  }
+  function localize(root) {
+    if (currentLang() !== 'en') return;
+    var base = root || document.body; if (!base) return;
+    try {
+      var w = document.createTreeWalker(base, NodeFilter.SHOW_TEXT, null);
+      var nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+      nodes.forEach(translateNode);
+      base.querySelectorAll('[placeholder],[aria-label],[title]').forEach(function (el) {
+        ['placeholder', 'aria-label', 'title'].forEach(function (a) {
+          var v = el.getAttribute(a); if (!v) return;
+          var k = v.trim(); if (EN[k]) el.setAttribute(a, EN[k]);
+        });
+      });
+    } catch (e) { }
+  }
+
   var savedTheme = localStorage.getItem('wa_theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  applyLang();
   boot();
 })();
