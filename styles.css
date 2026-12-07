@@ -859,3 +859,13 @@ html[data-theme="dark"] .voice .spd{background:#1E3038;color:#CFE4DA}
 .emoji-panel{position:fixed;inset-inline:8px;bottom:calc(72px + var(--sab, env(safe-area-inset-bottom)));z-index:20}
 .daysep{align-self:center;background:rgba(255,255,255,.9);color:#5E7268;font-size:11.5px;padding:4px 12px;border-radius:10px;margin:6px 0;box-shadow:0 1px 1px rgba(11,20,26,.12)}
 html[data-theme="dark"] .daysep{background:rgba(22,36,44,.9);color:#B9C9C1}
+
+/* ---------- status cards for screens that are on their way ---------- */
+.soon-wrap{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:26px 16px}
+.soon-card{background:#fff;border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 10px 26px -20px rgba(11,58,46,.5);max-width:420px;width:100%}
+.soon-card svg{width:34px;height:34px;color:#0FA958;fill:none;margin-bottom:12px}
+.soon-card b{display:block;font-size:17px;color:#0B3A2E;margin-bottom:8px}
+.soon-card p{margin:0;font-size:14px;line-height:1.65;color:#5E7268}
+html[data-theme="dark"] .soon-card{background:#16242C;box-shadow:none}
+html[data-theme="dark"] .soon-card b{color:#E6EFEA}
+html[data-theme="dark"] .soon-card p{color:#A9BDB4}
