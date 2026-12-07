@@ -871,3 +871,5 @@ html[data-theme="dark"] .soon-card b{color:#E6EFEA}
 html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 
 .build-tag{margin-top:10px;text-align:center;font-size:11px;color:#8AA197;letter-spacing:.3px}
+
+.diag{margin-top:6px;text-align:center;font-size:10.5px;color:#9BAEA5;direction:ltr;font-family:ui-monospace,monospace}
