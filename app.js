@@ -7,17 +7,17 @@
 
 
   var DEMO = [
-    { id: 'd1', name: 'نور عبد الرحمن', hue: 330, last: 'هتيجي بكرة ولا لأ؟', at: '09:42', unread: 2, msgs: [
+    { id: 'd1', name: 'نور عبد الرحمن', hue: 330, photo: 'img/demo/nour.svg', last: 'هتيجي بكرة ولا لأ؟', at: '09:42', unread: 2, msgs: [
       ['in', 'صباح الخير يا نور', '09:20'], ['out', 'صباح النور، إيه الأخبار؟', '09:24'],
       ['in', 'هتيجي بكرة ولا لأ؟', '09:42']] },
-    { id: 'd2', name: 'عمر الشاذلي', hue: 205, last: 'أنت: تمام، نتقابل الساعة ٧', at: '08:15', unread: 0, msgs: [
+    { id: 'd2', name: 'عمر الشاذلي', hue: 205, photo: 'img/demo/omar.svg', last: 'أنت: تمام، نتقابل الساعة ٧', at: '08:15', unread: 0, msgs: [
       ['in', 'نتقابل فين بكرة؟', '08:02'], ['out', 'قدام المحطة الساعة ٧', '08:10'],
       ['out', 'تمام، نتقابل الساعة ٧', '08:15']] },
-    { id: 'd3', name: 'مطعم النخيل', hue: 28, last: 'أوردرك وصل، بالهنا والشفا', at: 'أمس', unread: 0, msgs: [
+    { id: 'd3', name: 'مطعم النخيل', hue: 28, photo: 'img/demo/nakheel.svg', last: 'أوردرك وصل، بالهنا والشفا', at: 'أمس', unread: 0, msgs: [
       ['in', 'أوردرك وصل، بالهنا والشفا', '21:10']] },
-    { id: 'd4', name: 'ياسمين فؤاد', hue: 268, last: 'الفيديو اللي بعتّه عجبني جداً', at: 'أمس', unread: 0, msgs: [
+    { id: 'd4', name: 'ياسمين فؤاد', hue: 268, photo: 'img/demo/yasmin.svg', last: 'الفيديو اللي بعتّه عجبني جداً', at: 'أمس', unread: 0, msgs: [
       ['out', 'بعتلك الفيديو اللي قلتلك عليه', '18:40'], ['in', 'الفيديو اللي بعتّه عجبني جداً', '19:05']] },
-    { id: 'd5', name: 'أحمد سمير', hue: 160, last: 'أنت: أبعتلي العنوان تاني', at: 'السبت', unread: 0, msgs: [
+    { id: 'd5', name: 'أحمد سمير', hue: 160, photo: 'img/demo/ahmed.svg', last: 'أنت: أبعتلي العنوان تاني', at: 'السبت', unread: 0, msgs: [
       ['in', 'العنوان اتغير', '14:20'], ['out', 'أبعتلي العنوان تاني', '14:26']] }
   ];
   function $(s, r) { return (r || document).querySelector(s); }
@@ -209,7 +209,7 @@
       if (CFG.demo === false) return '<div class="empty"><b>مفيش محادثات لسه</b>اضغط الزرار الأخضر وابدأ شات مع أي حد مسجل في WhatsAppi.</div>';
       return '<div class="demo-note">محادثات تجريبية للعرض، مش بيانات حقيقية. ابدأ شات حقيقي من الزرار الأخضر.</div>' +
         DEMO.map(function (d) {
-          return '<div class="chat-row" data-act="open-demo" data-v="' + d.id + '">' + av({ name: d.name, hue: d.hue }, 'md') +
+          return '<div class="chat-row" data-act="open-demo" data-v="' + d.id + '">' + av({ name: d.name, hue: d.hue, avatar_path: d.photo }, 'md') +
             '<div class="meta"><div class="l1"><div class="name">' + esc(d.name) + '</div><div class="time">' + esc(d.at) + '</div></div>' +
             '<div class="l2"><div class="last">' + esc(d.last) + '</div>' + (d.unread ? '<i class="unread">' + d.unread + '</i>' : '') + '</div></div>' +
             '<span class="demo-tag">تجريبي</span></div>';
@@ -260,7 +260,7 @@
       return '<div class="bub ' + (m[0] === 'out' ? 'out' : 'in') + '"><div class="txt">' + esc(m[1]) + '</div><div class="foot"><span>' + esc(m[2]) + '</span>' + (m[0] === 'out' ? '<span class="tick">' + svg(IC.tick2, 'tick') + '</span>' : '') + '</div></div>';
     }).join('');
     return '<div class="chat"><div class="chat-head"><button class="tb-btn" data-act="close-demo" style="background:none;width:36px" aria-label="رجوع">' + svg(IC.back, 'icon') + '</button>' +
-      av({ name: d.name, hue: d.hue }, 'sm') + '<div class="who"><div class="n">' + esc(d.name) + '</div><div class="st">محادثة تجريبية</div></div>' +
+      av({ name: d.name, hue: d.hue, avatar_path: d.photo }, 'sm') + '<div class="who"><div class="n">' + esc(d.name) + '</div><div class="st">محادثة تجريبية</div></div>' +
       '<button class="tb-btn" data-act="call-soon" aria-label="مكالمة">' + svg(IC.calls, 'icon sm') + '</button>' +
       '<button class="tb-btn" data-act="main-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button></div>' +
       '<div class="msgs" id="msgs">' + body + '</div>' +
