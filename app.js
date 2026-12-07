@@ -3,7 +3,7 @@
   'use strict';
   var CFG = window.CHATNA_CONFIG || {};
   var API = CFG.url, ANON = CFG.anon;
-  var S = { token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
+  var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
 
   var DEMO = [
@@ -129,7 +129,7 @@
     if (!S.token) { render(); return; }
     try { var me = await api('me', { p_token: S.token }); if (!me) throw new Error('auth'); S.me = me; }
     catch (e) { S.token = null; localStorage.removeItem('wa_token'); render(); return; }
-    render(); loadChats(); startChatsPoll();
+    render(); loadChats(); loadStories(); startChatsPoll();
   }
   function logout() { S.token = null; S.me = null; localStorage.removeItem('wa_token'); stopPolls(); render(); }
 
@@ -143,6 +143,11 @@
   function stopChatsPoll() { if (S.chatsPoll) { clearInterval(S.chatsPoll); S.chatsPoll = null; } }
   function stopPolls() { stopChatsPoll(); if (S.poll) { clearInterval(S.poll); S.poll = null; } }
 
+  async function loadStories() {
+    if (!S.token) return;
+    try { S.stories = (await api('story_feed', { p_token: S.token })) || []; } catch (e) { S.stories = []; }
+    if (!S.chat && !S.demo) render();
+  }
   async function openChat(row) {
     S.chat = row; S.msgs = []; S.lastAt = null; render();
     await loadMsgs();
@@ -178,6 +183,7 @@
   function render() {
     var root = $('#root');
     if (!S.me) { root.innerHTML = authScreen(); return; }
+    if (S.viewer) { root.innerHTML = shell(); renderViewer(); return; }
     if (S.demo) { root.innerHTML = demoChatScreen(S.demo); return; }
     if (S.chat) { root.innerHTML = chatScreen(); renderMsgs(); wireComposer(); return; }
     root.innerHTML = shell();
@@ -190,7 +196,7 @@
     if (S.tab === 'calls') right = '<button class="tb-btn" data-act="new-chat" aria-label="مكالمة جديدة">' + svg(IC.plus, 'icon sm') + '</button>';
     var head = '<div class="topbar"><div class="wordmark">' + esc(title) + '</div><div class="spacer"></div>' + right +
       '<button class="tb-btn" data-act="main-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button></div>';
-    var body = S.tab === 'chats' ? chatsTab() : S.tab === 'status' ? soonTab('التحديثات', 'الحالات في WhatsAppi لسه بتتبني. أول ما تشتغل هتلاقي حالات أصحابك هنا.') :
+    var body = S.tab === 'chats' ? chatsTab() : S.tab === 'status' ? statusTab() :
       S.tab === 'communities' ? soonTab('المجتمعات', 'المجتمعات لسه بتتبني. لحد ساعتها استخدم المحادثات العادية.') :
       S.tab === 'calls' ? soonTab('المكالمات', 'المكالمات الصوتية والفيديو لسه بتتبني. أول ما تشتغل هتلاقي سجل المكالمات هنا.') : settingsTab();
     var fab = S.tab === 'chats' ? '<button class="fab" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus) + '</button>' : '';
@@ -226,6 +232,20 @@
         '<div class="l2"><div class="last">' + esc(last) + '</div>' + (un ? '<i class="unread">' + un + '</i>' : '') + '</div></div></div>';
     }).join('');
   }
+  function statusTab() {
+    var mine = S.stories.filter(function (g) { return g.mine; })[0];
+    var others = S.stories.filter(function (g) { return !g.mine; });
+    var mineRow = '<div class="status-row" data-act="' + (mine ? 'open-status-mine' : 'post-status') + '">' +
+      '<span class="ring ' + (mine ? 'has' : 'add') + '">' + av(S.me || {}, 'md') + (mine ? '' : '<i class="plus-badge">+</i>') + '</span>' +
+      '<div class="st-meta"><b>حالتي</b><small>' + (mine ? (mine.count + ' تحديث · ' + timeShort(new Date(mine.last_at))) : 'اضغط لإضافة تحديث حالة') + '</small></div></div>';
+    var list = others.length ? others.map(function (g) {
+      return '<div class="status-row" data-act="open-status" data-v="' + esc(g.account_id) + '">' +
+        '<span class="ring ' + (g.unseen ? 'unseen' : 'seen') + '">' + av({ name: g.name, hue: g.hue, avatar_path: g.avatar_path }, 'md') + '</span>' +
+        '<div class="st-meta"><b>' + esc(g.name) + '</b><small>' + g.count + ' تحديث · ' + timeShort(new Date(g.last_at)) + '</small></div></div>';
+    }).join('') : '<div class="empty" style="margin-top:24px"><b>مفيش حالات جديدة</b>حالات أصحابك هتظهر هنا.</div>';
+    return '<div class="status-wrap"><div class="st-title">الحالة</div>' + mineRow +
+      '<div class="st-title" style="margin-top:18px">التحديثات</div>' + list + '</div>';
+  }
   function soonTab(title, msg) {
     return '<div class="empty"><b>' + esc(title) + '</b>' + esc(msg) + '</div>';
   }
@@ -239,6 +259,76 @@
       '<div class="set-card"><button class="set-row" data-act="toggle-theme"><span class="tx"><b>الوضع الغامق</b><small>' + (document.documentElement.dataset.theme === 'dark' ? 'مشغل' : 'مقفول') + '</small></span></button>' +
       '<button class="set-row" data-act="logout"><span class="tx"><b>تسجيل خروج</b></span></button></div>' +
       '<div class="fine" style="text-align:center;margin-top:14px">WhatsAppi · نسخة تجريبية</div></div>';
+  }
+  function storyGroup(id) {
+    return S.stories.filter(function (g) { return String(g.account_id) === String(id); })[0];
+  }
+  function openStatus(id) {
+    var g = storyGroup(id); if (!g || !g.stories || !g.stories.length) return;
+    S.viewer = { group: g, idx: 0, mine: false }; S.demo = null; S.chat = null; render();
+    markViewed();
+  }
+  function openMyStatus() {
+    var g = S.stories.filter(function (x) { return x.mine; })[0]; if (!g || !g.stories.length) return;
+    S.viewer = { group: g, idx: 0, mine: true }; S.demo = null; S.chat = null; render();
+  }
+  function markViewed() {
+    var v = S.viewer; if (!v || v.mine) return;
+    var st = v.group.stories[v.idx]; if (!st) return;
+    api('story_view', { p_token: S.token, p_story: st.id }).catch(function () { });
+  }
+  function storyViewScreen() {
+    var v = S.viewer, g = v.group, st = g.stories[v.idx];
+    if (!st) { S.viewer = null; render(); return ''; }
+    var bars = g.stories.map(function (_, i) {
+      return '<i><b class="' + (i < v.idx ? 'done' : '') + '" style="width:' + (i < v.idx ? '100%' : i === v.idx ? '40%' : '0') + '"></b></i>';
+    }).join('');
+    var bg = ['#128C7E', '#1F6FB2', '#8E44AD', '#E67E22', '#2C3E50', '#C0392B'][st.bg % 6];
+    var content = st.kind === 'text' || !st.media_path
+      ? '<div class="story-card" style="background:' + bg + '">' + esc(st.body || '') + '</div>'
+      : (st.kind === 'image' ? '<img class="story-media" src="' + esc(st.media_path) + '" alt="">' : '<div class="story-card" style="background:#000">فيديو</div>');
+    var footer = v.mine
+      ? '<div class="vfoot docked"><div class="dock-head"><b>شوهدت بواسطة ' + (st.views || 0) + '</b><div class="spacer"></div>' +
+        '<button class="dock-ic" data-act="story-del" data-v="' + esc(st.id) + '" aria-label="حذف">✕</button></div><div class="dock-list" id="dock-list"></div></div>'
+      : '<div class="vfoot docked"><div class="srep-row" style="display:flex">' +
+        ['❤️', '😂', '😮', '😢', '🙏', '👍'].map(function (e) { return '<button data-act="story-react" data-v="' + e + '" style="font-size:22px;background:none;border:0;padding:6px 8px">' + e + '</button>'; }).join('') + '</div></div>';
+    return '<div class="viewer">' +
+      '<div class="bars">' + bars + '</div>' +
+      '<div class="vhead">' + av({ name: g.name, hue: g.hue, avatar_path: g.avatar_path }, 'sm') +
+      '<div><div class="nm">' + esc(v.mine ? 'حالتي' : g.name) + '</div><div class="tm">' + timeShort(new Date(st.created_at)) + '</div></div>' +
+      '<div class="spacer"></div><button class="tb-btn" data-act="close-viewer" style="background:rgba(255,255,255,.12);color:#fff" aria-label="قفل">✕</button></div>' +
+      '<div class="stage">' + content + '<div class="tap l" data-act="story-prev"></div><div class="tap r" data-act="story-next"></div></div>' +
+      footer + '</div>';
+  }
+  function renderViewer() {
+    var old = document.querySelector('.viewer'); if (old) old.remove();
+    if (!S.viewer) return;
+    var html = storyViewScreen(); if (!html) return;
+    var d = document.createElement('div'); d.innerHTML = html; document.body.appendChild(d.firstChild);
+    markViewed();
+    if (S.viewer && S.viewer.mine) loadViewers();
+  }
+  async function loadViewers() {
+    var v = S.viewer; if (!v || !v.mine) return;
+    var st = v.group.stories[v.idx]; if (!st) return;
+    var rows = [];
+    try { rows = (await api('story_viewers', { p_token: S.token, p_story: st.id })) || []; } catch (e) { rows = []; }
+    var box = document.querySelector('#dock-list'); if (!box) return;
+    box.innerHTML = rows.length ? rows.map(function (r) {
+      return '<div class="dock-row"><span class="dr-av">' + av({ name: r.name, hue: r.hue, avatar_path: r.avatar_path }, 'sm') +
+        (r.react ? '<i class="dr-badge">' + esc(r.react) + '</i>' : '') + '</span>' +
+        '<span class="dr-m"><b>' + esc(r.name) + '</b><small>' + timeShort(new Date(r.viewed_at)) + '</small></span></div>';
+    }).join('') : '<div class="dock-empty">لسه محدش شاف الحالة</div>';
+  }
+  function postStatusSheet() {
+    var bgs = ['#128C7E', '#1F6FB2', '#8E44AD', '#E67E22', '#2C3E50', '#C0392B'];
+    sheet('<div class="sheet-head"><h2>حالة جديدة</h2><div class="spacer"></div><button class="tb-btn" data-act="sheet-close" style="background:none">✕</button></div>' +
+      '<div class="sheet-body"><div id="st-prev" class="story-card" style="background:' + bgs[0] + ';min-height:120px;margin-bottom:12px">اكتب حالتك…</div>' +
+      '<textarea id="st-body" rows="3" style="width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit" placeholder="اكتب حاجة…"></textarea>' +
+      '<div class="story-bgs" id="st-bgs">' + bgs.map(function (c, i) { return '<button data-act="st-bg" data-v="' + i + '" style="background:' + c + '" class="' + (i === 0 ? 'on' : '') + '"></button>'; }).join('') + '</div>' +
+      '<button class="btn" data-act="st-post" style="margin-top:14px">نشر الحالة</button></div>', 'sheet-status');
+    var ta = document.querySelector('#st-body');
+    if (ta) ta.addEventListener('input', function () { var pv = document.querySelector('#st-prev'); if (pv) pv.textContent = ta.value.trim() || 'اكتب حالتك…'; });
   }
   function chatScreen() {
     var c = S.chat;
@@ -320,7 +410,7 @@
     switch (act) {
       case 'auth-mode': S.authMode = val; render(); break;
       case 'auth-go': doAuth(); break;
-      case 'tab': S.tab = val; closeSheets(); render(); break;
+      case 'tab': S.tab = val; closeSheets(); render(); if (val === 'status') loadStories(); break;
       case 'tab-search': case 'tab-camera': toast('البحث والكاميرا هيتعملوا في التحديث الجاي'); break;
       case 'main-menu': mainMenu(); break;
       case 'sheet-close': closeSheets(); break;
@@ -337,6 +427,39 @@
       case 'close-demo': S.demo = null; render(); break;
       case 'close-chat': S.chat = null; stopPolls(); startChatsPoll(); loadChats(); render(); break;
       case 'send': sendMsg(); break;
+      case 'post-status': postStatusSheet(); break;
+      case 'st-bg': {
+        S._stBg = Number(val);
+        document.querySelectorAll('#st-bgs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === String(val)); });
+        var pv = document.querySelector('#st-prev'); if (pv) { var ta2 = document.querySelector('#st-body'); pv.style.background = ['#128C7E','#1F6FB2','#8E44AD','#E67E22','#2C3E50','#C0392B'][Number(val)]; pv.textContent = (ta2 && ta2.value.trim()) || 'اكتب حالتك…'; }
+        break;
+      }
+      case 'st-post': {
+        var body = (document.querySelector('#st-body') || {}).value || '';
+        if (!body.trim()) { toast('اكتب حاجة الأول'); break; }
+        try { await api('story_post', { p_token: S.token, p_kind: 'text', p_body: body.trim(), p_bg: S._stBg || 0 }); closeSheets(); toast('اتنشرت'); loadStories(); }
+        catch (e) { toast('الحالة منتشرتش، جرب تاني'); }
+        break;
+      }
+      case 'open-status': openStatus(val); break;
+      case 'open-status-mine': openMyStatus(); break;
+      case 'close-viewer': S.viewer = null; render(); loadStories(); break;
+      case 'story-next': {
+        if (!S.viewer) break;
+        if (S.viewer.idx < S.viewer.group.stories.length - 1) { S.viewer.idx++; renderViewer(); }
+        else { var wasMine = S.viewer.mine; S.viewer = null; render(); loadStories(); }
+        break;
+      }
+      case 'story-prev': if (S.viewer && S.viewer.idx > 0) { S.viewer.idx--; renderViewer(); } break;
+      case 'story-react': {
+        var stv = S.viewer && S.viewer.group.stories[S.viewer.idx]; if (!stv) break;
+        try { await api('story_react', { p_token: S.token, p_story: stv.id, p_emoji: val }); toast('تم التفاعل ' + val); } catch (e) { toast('مش قادر أتفاعل'); }
+        break;
+      }
+      case 'story-del': {
+        try { await api('story_delete', { p_token: S.token, p_story: val }); S.viewer = null; render(); toast('اتمسحت'); loadStories(); } catch (e) { toast('مش قادر أمسح'); }
+        break;
+      }
       case 'call-soon': toast('المكالمات هتتبني في التحديث الجاي'); break;
       case 'save-me': {
         var n = ($('#set-name') || {}).value || '', b = ($('#set-bio') || {}).value || '';
