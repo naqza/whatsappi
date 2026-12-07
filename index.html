@@ -891,6 +891,8 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 
 .build-tag{margin-top:10px;text-align:center;font-size:11px;color:#8AA197;letter-spacing:.3px}
 
+.diag{margin-top:6px;text-align:center;font-size:10.5px;color:#9BAEA5;direction:ltr;font-family:ui-monospace,monospace}
+
 </style>
 </head>
 <body>
@@ -932,6 +934,61 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 })();
 </script>
 
+<script>
+(function(){
+  var touches = 0;
+  function pe(el){ try { return el ? (getComputedStyle(el).pointerEvents || '?') : 'none'; } catch(e){ return '?'; } }
+  function refresh(x,y){
+    var d = document.getElementById('wa-diag');
+    if (!d) return;
+    var top = (typeof x === 'number') ? document.elementFromPoint(x,y) : null;
+    var f = document.getElementById('f-phone');
+    var card = document.querySelector('.auth-card');
+    var wrap = document.querySelector('.auth');
+    var topName = top ? (top.tagName + (top.id ? '#' + top.id : '') + (top.className && typeof top.className === 'string' ? '.' + String(top.className).split(' ')[0] : '')) : '—';
+    d.textContent = 'لمس: ' + touches + ' · ' + topName + ' · wrap ' + pe(wrap) + ' card ' + pe(card) + ' field ' + pe(f);
+  }
+  function onTouch(e){
+    touches++;
+    var t = e.changedTouches && e.changedTouches[0];
+    var x = t ? t.clientX : null, y = t ? t.clientY : null;
+    refresh(x, y);
+    rescue(x, y);
+  }
+  /* if an invisible layer sits on top, reach through it to the real control */
+  function rescue(x, y){
+    if (typeof x !== 'number') return;
+    var top = document.elementFromPoint(x, y);
+    if (!top) return;
+    if (top.tagName === 'INPUT' || top.tagName === 'TEXTAREA' || (top.closest && top.closest('[data-act]'))) return;
+    var hidden = [], el = top, target = null, i;
+    for (i = 0; i < 6 && el && el !== document.body; i++){
+      hidden.push([el, el.style.pointerEvents]);
+      el.style.pointerEvents = 'none';
+      var below = document.elementFromPoint(x, y);
+      if (!below || below === el) break;
+      if (below.tagName === 'INPUT' || below.tagName === 'TEXTAREA' || (below.closest && below.closest('[data-act]'))) { target = below; break; }
+      el = below;
+    }
+    for (i = 0; i < hidden.length; i++) hidden[i][0].style.pointerEvents = hidden[i][1];
+    if (!target) return;
+    try {
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+        target.focus();
+        if (target.setSelectionRange) { var n = target.value.length; try { target.setSelectionRange(n, n); } catch (e) {} }
+      } else {
+        target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      }
+      var d = document.getElementById('wa-diag');
+      if (d) d.textContent += ' · rescued:' + target.tagName;
+    } catch (e) {}
+  }
+  document.addEventListener('touchstart', onTouch, true);
+  document.addEventListener('touchend', function(e){ var t = e.changedTouches && e.changedTouches[0]; if (t) refresh(t.clientX, t.clientY); }, true);
+  document.addEventListener('click', function(e){ var d = document.getElementById('wa-diag'); if (d && !/rescued/.test(d.textContent)) refresh(e.clientX, e.clientY); }, true);
+})();
+</script>
+
 <script>window.addEventListener("error",function(e){var r=document.getElementById("root");if(r&&!r.innerHTML.trim()){r.innerHTML='<div style="padding:24px;font:14px/1.6 system-ui;color:#0B1F1A"><b>WhatsAppi</b><br>حصلت مشكلة في التحميل.<br><small style="color:#b00">'+(e.message||"")+'</small></div>';}});</script>
 <div id="toast" class="toast" hidden></div>
 <input type="file" id="avatar-in" accept="image/*" hidden>
@@ -942,7 +999,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-29"
+  version: "whatsappi-30"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -954,7 +1011,7 @@ try { window.CHATNA_CONFIG = window.CHATNA_CONFIG || window.WHATSAPPI_CONFIG; } 
 (function () {
   'use strict';
   var CFG = window.WHATSAPPI_CONFIG || window.CHATNA_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '1.8 (build 29)';
+  var APP_VER = '1.8 (build 30)';
   var API = CFG.url, ANON = CFG.anon;
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
@@ -1090,6 +1147,7 @@ try { window.CHATNA_CONFIG = window.CHATNA_CONFIG || window.WHATSAPPI_CONFIG; } 
       '<button class="btn" id="auth-btn" data-act="auth-go">' + (signup ? 'اعمل حساب' : 'دخول') + '</button>' +
       '<div class="fine">' + (signup ? 'بتسجل برقم موبايلك وكلمة سر، وكل حد مسجل في WhatsAppi تقدر تعمل معاه شات.' : 'لو معندكش حساب، اضغط حساب جديد فوق.') + '</div>' +
       '<div class="build-tag">build ' + esc(String(BUILD_ID || '').replace('whatsappi-', '')) + '</div>' +
+      '<div class="diag" id="wa-diag">لمس: 0 · —</div>' +
       '</div></div>';
   }
   function normPhone(v) {
@@ -2377,7 +2435,7 @@ try { window.CHATNA_CONFIG = window.CHATNA_CONFIG || window.WHATSAPPI_CONFIG; } 
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '29';
+      var KEY = 'wa_reset_v', CUR = '30';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
