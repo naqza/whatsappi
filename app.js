@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var CFG = window.WHATSAPPI_CONFIG || window.CHATNA_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '1.8 (build 31)';
+  var APP_VER = '1.9 (build 33)';
   var API = CFG.url, ANON = CFG.anon;
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
@@ -125,8 +125,9 @@
 
   /* ---------- auth ---------- */
   function authScreen() {
+    try { window.__waAuthRenders = (window.__waAuthRenders || 0) + 1; } catch (e) { }
     var signup = S.authMode === 'signup';
-    return '<div class="auth"><div class="auth-card">' +
+    return '<div class="auth" data-mode="' + (signup ? 'signup' : 'login') + '"><div class="auth-card">' +
       '<div class="brand">WhatsAppi</div>' +
       '<div class="sub">شات بسيط وسريع، برقم موبايلك</div>' +
       '<div class="seg"><button data-act="auth-mode" data-v="login" class="' + (!signup ? 'on' : '') + '">دخول</button>' +
@@ -262,9 +263,21 @@
   /* ---------- render ---------- */
   function render() {
     var root = $('#root');
+    try { if (window.WaNative && WaNative.signedOut) WaNative.signedOut(!S.me); } catch (e) { }
+    var keep = null;
+    try {
+      var ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.id) {
+        keep = { id: ae.id, val: ae.value, s: ae.selectionStart, e: ae.selectionEnd };
+      }
+    } catch (e) { }
     if ((S.tab === 'communities' && !FEATURES.communities) || (S.tab === 'calls' && !FEATURES.calls)) S.tab = 'chats';
     setTimeout(syncBack, 0);
-    if (!S.me) { root.innerHTML = authScreen(); localize(root); return; }
+    if (!S.me) {
+      var painted = root.querySelector('.auth');
+      if (painted && painted.getAttribute('data-mode') === (S.authMode || 'login')) { localize(root); return; }
+      root.innerHTML = authScreen(); localize(root); return;
+    }
     if (S.viewer) { root.innerHTML = shell(); renderViewer(); localize(root); return; }
     if (S.screen) { root.innerHTML = screenHtml(); localize(root); return; }
     if (S.demo) { root.innerHTML = demoChatScreen(S.demo); localize(root); return; }
@@ -272,7 +285,18 @@
     root.innerHTML = shell();
     if (S.tab === 'chats' && !S.screen) wireHome();
     localize(root);
+    restoreFocus(keep);
     syncBack();
+  }
+  function restoreFocus(keep) {
+    if (!keep) return;
+    try {
+      var el = document.getElementById(keep.id);
+      if (!el) return;
+      if (el.type !== 'password' && el.value !== keep.val) el.value = keep.val;
+      el.focus();
+      if (keep.s != null && el.setSelectionRange) el.setSelectionRange(keep.s, keep.e);
+    } catch (e) { }
   }
   function shell() {
     var title = { chats: 'WhatsAppi', status: 'التحديثات', communities: 'المجتمعات', calls: 'المكالمات', me: 'الإعدادات' }[S.tab] || 'WhatsAppi';
@@ -1426,7 +1450,7 @@
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '31';
+      var KEY = 'wa_reset_v', CUR = '33';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
