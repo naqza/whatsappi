@@ -85,18 +85,14 @@
 
   /* ---------- auth ---------- */
   function authScreen() {
-    var signup = S.authMode === 'signup';
     return '<div class="auth"><div class="auth-card">' +
       '<div class="brand">WhatsAppi</div>' +
       '<div class="sub">شات بسيط وسريع، برقم موبايلك</div>' +
-      '<div class="seg"><button data-act="auth-mode" data-v="login" class="' + (!signup ? 'on' : '') + '">دخول</button>' +
-      '<button data-act="auth-mode" data-v="signup" class="' + (signup ? 'on' : '') + '">حساب جديد</button></div>' +
-      (signup ? '<label class="lbl">الاسم</label><div class="input"><input id="f-name" placeholder="اسمك" autocomplete="name"></div>' : '') +
       '<label class="lbl">رقم الموبايل</label><div class="input"><span class="cc">EG +20</span><input id="f-phone" inputmode="numeric" placeholder="01012345678" autocomplete="tel"></div>' +
-      '<label class="lbl">كلمة السر</label><div class="input"><input id="f-pass" type="password" placeholder="6 حروف أو أرقام" autocomplete="current-password"></div>' +
+      '<label class="lbl">الاسم (لو أول مرة)</label><div class="input"><input id="f-name" placeholder="اسمك" autocomplete="name"></div>' +
       '<div class="err" id="auth-err"></div>' +
-      '<button class="btn" id="auth-btn" data-act="auth-go">' + (signup ? 'اعمل حساب' : 'دخول') + '</button>' +
-      '<div class="fine">' + (signup ? 'بتسجل برقم موبايلك، وكل حد مسجل في WhatsAppi تقدر تعمل معاه شات.' : 'لو معندكش حساب، اضغط حساب جديد فوق.') + '</div>' +
+      '<button class="btn" id="auth-btn" data-act="auth-go">دخول</button>' +
+      '<div class="fine">اكتب رقمك وتدخل على طول. لو الرقم جديد هيتعمل حساب باسمك، ولو رجعت بنفس الرقم هترجع لنفس الحساب.</div>' +
       '</div></div>';
   }
   function normPhone(v) {
@@ -107,22 +103,19 @@
     return d;
   }
   async function doAuth() {
-    var phoneEl = $('#f-phone'), passEl = $('#f-pass'), nameEl = $('#f-name'), errEl = $('#auth-err');
-    var phone = normPhone(phoneEl && phoneEl.value), pass = passEl ? passEl.value : '', name = nameEl ? nameEl.value.trim() : '';
+    var phoneEl = $('#f-phone'), nameEl = $('#f-name'), errEl = $('#auth-err');
+    var phone = normPhone(phoneEl && phoneEl.value), name = nameEl ? nameEl.value.trim() : '';
     function fail(m) { if (errEl) errEl.textContent = m; }
     if (!/^20\d{9,10}$/.test(phone)) return fail('اكتب رقم موبايل مصري صح، مثال 01012345678');
-    if (pass.length < 6) return fail('كلمة السر لازم 6 حروف أو أرقام على الأقل');
-    if (S.authMode === 'signup' && name.length < 2) return fail('اكتب اسمك');
     var btn = $('#auth-btn'); if (btn) { btn.disabled = true; btn.textContent = 'لحظة…'; }
     try {
-      var r = S.authMode === 'signup' ? await api('signup', { p_phone: phone, p_pass: pass, p_name: name })
-        : await api('login', { p_phone: phone, p_pass: pass });
+      var r = await api('enter', { p_phone: phone, p_name: name || null });
       S.token = r.token; localStorage.setItem('wa_token', r.token); S.me = r.account;
       await boot();
     } catch (e) {
       var c = e && e.code;
-      fail(c === 'taken' ? 'الرقم ده مسجل قبل كده، جرب تدخل بيه' : c === 'bad' ? 'الرقم أو كلمة السر غلط' : c === 'phone' ? 'اكتب رقم موبايل مصري صح' : c === 'pass' ? 'كلمة السر قصيرة' : 'حصلت مشكلة، جرب تاني');
-      if (btn) { btn.disabled = false; btn.textContent = S.authMode === 'signup' ? 'اعمل حساب' : 'دخول'; }
+      fail(c === 'name' ? 'الرقم ده جديد، اكتب اسمك عشان نعمل الحساب' : c === 'phone' ? 'اكتب رقم موبايل مصري صح' : 'حصلت مشكلة، جرب تاني');
+      if (btn) { btn.disabled = false; btn.textContent = 'دخول'; }
     }
   }
   async function boot() {
