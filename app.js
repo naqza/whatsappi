@@ -40,7 +40,7 @@
     return 'آخر ظهور ' + dayLabel(d) + ' ' + timeShort(d);
   }
   var IC = {
-    search: '<path d="M10.5 3a7.5 7.5 0 105.9 12.1l4.3 4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    search: '<circle cx="10.8" cy="10.8" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.8 15.8l4.4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     plus: '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
     back: '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
     close: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
