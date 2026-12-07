@@ -245,7 +245,8 @@
     var body = S.tab === 'chats' ? chatsTab() : S.tab === 'status' ? statusTab() :
       S.tab === 'communities' ? soonTab('المجتمعات', 'المجتمعات لسه بتتبني. لحد ساعتها استخدم المحادثات العادية.') :
       S.tab === 'calls' ? soonTab('المكالمات', 'المكالمات الصوتية والفيديو لسه بتتبني. أول ما تشتغل هتلاقي سجل المكالمات هنا.') : settingsTab();
-    var fab = S.tab === 'chats' ? '<button class="fab" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus) + '</button>' : '';
+    var fab = S.tab === 'chats' ? '<button class="fab" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus) + '</button>' :
+      S.tab === 'status' ? '<button class="fab cam" data-act="post-status" aria-label="حالة جديدة">' + svg(IC.camera) + '<i class="fab-plus">+</i></button>' : '';
     return '<div class="app">' + head + '<div class="body">' + body + '</div>' + fab + tabbar() + '</div>';
   }
   function tabbar() {
@@ -317,15 +318,16 @@
     var others = S.stories.filter(function (g) { return !g.mine; });
     var mineRow = '<div class="status-row" data-act="' + (mine ? 'open-status-mine' : 'post-status') + '">' +
       '<span class="ring ' + (mine ? 'has' : 'add') + '">' + av(S.me || {}, 'md') + (mine ? '' : '<i class="plus-badge">+</i>') + '</span>' +
-      '<div class="st-meta"><b>حالتي</b><small>' + (mine ? (mine.count + ' تحديث · ' + timeShort(new Date(mine.last_at))) : 'اضغط لإضافة تحديث حالة') + '</small></div></div>';
+      '<div class="st-meta"><b>' + (mine ? 'حالتي' : 'أضف حالة') + '</b><small>' + (mine ? (mine.count + ' تحديث · ' + timeShort(new Date(mine.last_at))) : 'شارك فكرة') + '</small></div></div>';
     var list = others.length ? others.map(function (g) {
       return '<div class="status-row" data-act="open-status" data-v="' + esc(g.account_id) + '">' +
         '<span class="ring ' + (g.unseen ? 'unseen' : 'seen') + '">' + av({ name: g.name, hue: g.hue, avatar_path: g.avatar_path }, 'md') + '</span>' +
         '<div class="st-meta"><b>' + esc(g.name) + '</b><small>' + g.count + ' تحديث · ' + timeShort(new Date(g.last_at)) + '</small></div>' +
         stThumb(g) + '</div>';
     }).join('') : '<div class="empty" style="margin-top:24px"><b>مفيش حالات جديدة</b>حالات أصحابك هتظهر هنا.</div>';
-    return '<div class="status-wrap"><div class="st-title">الحالة</div>' + mineRow +
-      '<div class="st-title" style="margin-top:18px">التحديثات</div>' + list + '</div>';
+    return '<div class="status-wrap">' +
+      '<div class="st-title">الحالة<span class="spacer"></span><span class="st-lock">' + svg(IC.lock, 'icon xs') + '</span></div>' + mineRow +
+      '<div class="st-label">آخر التحديثات</div>' + list + '</div>';
   }
 
   /* ---------- settings screens ---------- */
