@@ -235,7 +235,6 @@
     if (S.chat) { root.innerHTML = chatScreen(); renderMsgs(); wireComposer(); return; }
     root.innerHTML = shell();
     if (S.tab === 'chats' && !S.screen) wireHome();
-    wireLongPress();
     syncBack();
   }
   function shell() {
@@ -768,6 +767,7 @@
     sheet('<div class="sheet-body" style="padding-top:8px">' +
       '<button class="set-row" data-act="new-chat"><span class="tx"><b>محادثة جديدة</b></span></button>' +
       '<button class="set-row" data-act="go-settings"><span class="tx"><b>الإعدادات</b></span></button>' +
+      '<button class="set-row" data-act="show-log"><span class="tx"><b>سجل الأخطاء</b><small style="display:block;color:#6C8279;font-size:12px">لو حصلت مشكلة ابعتلنا ده</small></span></button>' +
       '<button class="set-row" data-act="sheet-close"><span class="tx"><b>إلغاء</b></span></button></div>', 'sheet-menu');
   }
 
@@ -783,6 +783,7 @@
       case 'tab-camera': postStatusSheet(); setTimeout(function () { var c2 = document.getElementById('st-cam-in'); if (c2) { c2.value = ''; c2.click(); } }, 250); break;
       case 'home-filter': S.filter = val; render(); break;
       case 'main-menu': mainMenu(); break;
+      case 'show-log': closeSheets(); setTimeout(showLog, 120); break;
       case 'sheet-close': closeSheets(); break;
       case 'new-chat': closeSheets(); newChat(); break;
       case 'go-settings': S.screen = 'settings'; closeSheets(); openScreen('settings'); break;
