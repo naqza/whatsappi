@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var CFG = window.WHATSAPPI_CONFIG || window.CHATNA_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '1.0 (build 9)';
+  var APP_VER = '1.7 (build 25)';
   var API = CFG.url, ANON = CFG.anon;
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
@@ -81,6 +81,7 @@
     chev: '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'
   });
   function svg(p, cls) { return '<svg class="' + (cls || 'icon') + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + p + '</svg>'; }
+  IC.trash = '<path d="M4.6 7.4h14.8M9.4 7.4V5.2h5.2v2.2M6.6 7.4l.9 12.2h9l.9-12.2M10.2 11v5.4M13.8 11v5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
   function av(o, cls) {
     var initial = (o.name || '?').trim().charAt(0);
     var hue = o.hue == null ? 150 : o.hue;
@@ -239,6 +240,7 @@
   /* ---------- render ---------- */
   function render() {
     var root = $('#root');
+    if ((S.tab === 'communities' && !FEATURES.communities) || (S.tab === 'calls' && !FEATURES.calls)) S.tab = 'chats';
     setTimeout(syncBack, 0);
     if (!S.me) { root.innerHTML = authScreen(); localize(root); return; }
     if (S.viewer) { root.innerHTML = shell(); renderViewer(); localize(root); return; }
@@ -258,8 +260,8 @@
     var head = '<div class="topbar' + (S.tab === 'chats' ? ' home-top' : '') + '"><div class="wordmark">' + esc(title) + '</div><div class="spacer"></div>' + right +
       '<button class="tb-btn" data-act="main-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button></div>';
     var body = S.tab === 'chats' ? chatsTab() : S.tab === 'status' ? statusTab() :
-      S.tab === 'communities' ? soonTab('المجتمعات', 'المجتمعات لسه بتتبني. لحد ساعتها استخدم المحادثات العادية.') :
-      S.tab === 'calls' ? soonTab('المكالمات', 'المكالمات الصوتية والفيديو لسه بتتبني. أول ما تشتغل هتلاقي سجل المكالمات هنا.') : settingsTab();
+      (S.tab === 'communities' && FEATURES.communities) ? soonTab('المجتمعات', 'المجتمعات لسه بتتبني. لحد ساعتها استخدم المحادثات العادية.') :
+      (S.tab === 'calls' && FEATURES.calls) ? soonTab('المكالمات', 'المكالمات الصوتية والفيديو لسه بتتبني. أول ما تشتغل هتلاقي سجل المكالمات هنا.') : settingsTab();
     var fab = S.tab === 'chats' ? '<button class="fab" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus) + '</button>' :
       S.tab === 'status' ? '<button class="fab cam" data-act="post-status" aria-label="حالة جديدة">' + svg(IC.camera) + '<i class="fab-plus">+</i></button>' : '';
     return '<div class="app">' + head + '<div class="body">' + body + '</div>' + fab + tabbar() + '</div>';
@@ -270,7 +272,9 @@
       var badge = (id === 'chats' && unread > 0) ? '<i class="tbadge">' + (unread > 99 ? '99+' : unread) + '</i>' : '';
       return '<button data-act="tab" data-v="' + id + '" class="' + (S.tab === id ? 'on' : '') + '"><span class="ticon">' + svg(icon, 'icon lg') + badge + '</span><span class="tlabel">' + label + '</span></button>';
     }
-    return '<div class="tabbar">' + b('chats', 'المحادثات', IC.chats) + b('status', 'التحديثات', IC.status) + b('communities', 'المجتمعات', IC.comm) + b('calls', 'المكالمات', IC.calls) + '</div>';
+    return '<div class="tabbar">' + b('chats', 'المحادثات', IC.chats) + b('status', 'التحديثات', IC.status) +
+      (FEATURES.communities ? b('communities', 'المجتمعات', IC.comm) : '') +
+      (FEATURES.calls ? b('calls', 'المكالمات', IC.calls) : '') + '</div>';
   }
   function chatsTab() {
     var q = (S.q || '').trim().toLowerCase();
@@ -383,32 +387,39 @@
       applyLang();
     }
   }
+  /* A row or tab only ships when it does something real. Flip to true as each one is built. */
+  var FEATURES = {
+    lists: false, devices: false, backup: false, broadcasts: false, events: false,
+    notifications: false, storage: false, accessibility: false, help: false, qr: false,
+    communities: false, calls: false
+  };
   function settingsScreen() {
     var me = S.me || {};
-    var rows =
-      setRow('dev', 'الأجهزة المرتبطة', 'استخدم WhatsAppi على أجهزة تانية', 'set-soon', 'الأجهزة المرتبطة|الربط بين الأجهزة مش متاح في النسخة الحالية. الحساب بيفتح على جهاز واحد في المرة.') +
-      setRow('key', 'الحساب', 'رقمك، تسجيل الخروج', 'set-account') +
-      setRow('lock', 'الخصوصية', 'آخر ظهور، صورة البروفايل، النبذة، الحالة', 'set-privacy') +
-      setRow('lists', 'القوائم', 'نظّم الناس والمجموعات', 'set-soon', 'القوائم|القوائم محتاجة المجموعات، ولسه بتتبني.') +
-      setRow('chatline', 'المحادثات', 'سجل المحادثات والنسخ الاحتياطي', 'set-soon', 'المحادثات|النسخ الاحتياطي مش متاح. المحادثات محفوظة على السيرفر وبتظهر لما تسجل دخول.') +
-      setRow('palette', 'المظهر', 'ثيم التطبيق', 'set-appearance') +
-      setRow('cast', 'البث', 'إدارة القوائم وإرسال بث', 'set-soon', 'البث|البث محتاج القوائم، ولسه بيتبني.') +
-      setRow('cal', 'الأحداث', 'شوف الأحداث واعملها', 'set-soon', 'الأحداث|الأحداث مش موجودة في النسخة الحالية.') +
-      setRow('bell', 'الإشعارات', 'إشعارات الرسائل والمكالمات', 'set-soon', 'الإشعارات|الإشعارات مش شغالة جوه التطبيق دلوقتي. لو فتحت WhatsAppi من كروم كتطبيق ويب، الإشعارات بتشتغل من إعدادات الموقع.') +
-      setRow('db', 'الحفظ والبيانات', 'استهلاك الشبكة والتحميل التلقائي', 'set-soon', 'الحفظ والبيانات|التحميل التلقائي مش متاح للتحكم فيه دلوقتي. الصور والفيديوهات بتتحمل لما تفتحها.') +
-      setRow('access', 'إمكانية الوصول', 'تباين أعلى وحجم خط', 'set-soon', 'إمكانية الوصول|التحكم في حجم الخط مش متاح. تقدر تكبّر الخط من إعدادات الموبايل نفسه.') +
-      setRow('globe', 'لغة التطبيق', langLabel(), 'set-lang-open') +
-      setRow('help', 'المساعدة والدعم', 'تواصل معانا', 'set-help') +
-      setRow('invite', 'ادعُ صديقًا', 'ابعتلهم لينك WhatsAppi', 'set-invite') +
-      setRow('update', 'تحديثات التطبيق', 'النسخة الحالية', 'set-updates');
+    var rows = '';
+    if (FEATURES.devices) rows += setRow('dev', 'الأجهزة المرتبطة', 'استخدم WhatsAppi على أجهزة تانية', 'set-soon', 'الأجهزة المرتبطة|الربط بين الأجهزة مش متاح في النسخة الحالية. الحساب بيفتح على جهاز واحد في المرة.');
+    rows += setRow('key', 'الحساب', 'رقمك، تسجيل الخروج', 'set-account');
+    rows += setRow('lock', 'الخصوصية', 'آخر ظهور، صورة البروفايل، النبذة، الحالة', 'set-privacy');
+    if (FEATURES.lists) rows += setRow('lists', 'القوائم', 'نظّم الناس والمجموعات', 'set-soon', 'القوائم|القوائم محتاجة المجموعات، ولسه بتتبني.');
+    if (FEATURES.backup) rows += setRow('chatline', 'المحادثات', 'سجل المحادثات والنسخ الاحتياطي', 'set-soon', 'المحادثات|النسخ الاحتياطي مش متاح. المحادثات محفوظة على السيرفر وبتظهر لما تسجل دخول.');
+    rows += setRow('palette', 'المظهر', 'ثيم التطبيق', 'set-appearance');
+    if (FEATURES.broadcasts) rows += setRow('cast', 'البث', 'إدارة القوائم وإرسال بث', 'set-soon', 'البث|البث محتاج القوائم، ولسه بيتبني.');
+    if (FEATURES.events) rows += setRow('cal', 'الأحداث', 'شوف الأحداث واعملها', 'set-soon', 'الأحداث|الأحداث مش موجودة في النسخة الحالية.');
+    if (FEATURES.notifications) rows += setRow('bell', 'الإشعارات', 'إشعارات الرسائل والمكالمات', 'set-soon', 'الإشعارات|الإشعارات مش شغالة جوه التطبيق دلوقتي. لو فتحت WhatsAppi من كروم كتطبيق ويب، الإشعارات بتشتغل من إعدادات الموقع.');
+    if (FEATURES.storage) rows += setRow('db', 'الحفظ والبيانات', 'استهلاك الشبكة والتحميل التلقائي', 'set-soon', 'الحفظ والبيانات|التحميل التلقائي مش متاح للتحكم فيه دلوقتي. الصور والفيديوهات بتتحمل لما تفتحها.');
+    if (FEATURES.accessibility) rows += setRow('access', 'إمكانية الوصول', 'تباين أعلى وحجم خط', 'set-soon', 'إمكانية الوصول|التحكم في حجم الخط مش متاح. تقدر تكبّر الخط من إعدادات الموبايل نفسه.');
+    rows += setRow('globe', 'لغة التطبيق', langLabel(), 'set-lang-open');
+    if (FEATURES.help) rows += setRow('help', 'المساعدة والدعم', 'تواصل معانا', 'set-help');
+    rows += setRow('invite', 'ادعُ صديقًا', 'ابعتلهم لينك WhatsAppi', 'set-invite');
+    rows += setRow('update', 'تحديثات التطبيق', 'النسخة الحالية', 'set-updates');
     return '<div class="set-screen">' +
       '<div class="set-band"><div class="set-topbar">' +
         '<button class="tb-btn back-btn" data-act="set-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button>' +
         '<div class="spacer"></div>' +
         '<button class="tb-btn" data-act="new-chat" aria-label="بحث">' + svg(IC.search, 'icon sm') + '</button>' +
-        '<button class="tb-btn" data-act="set-qr" aria-label="كود QR">' + svg(IC.qr, 'icon sm') + '</button>' +
+        (FEATURES.qr ? '<button class="tb-btn" data-act="set-qr" aria-label="كود QR">' + svg(IC.qr, 'icon sm') + '</button>' : '') +
         '<button class="tb-btn" data-act="set-profile" aria-label="تعديل">' + svg(IC.edit, 'icon sm') + '</button>' +
-      '</div><div class="set-avatar">' + av(me, 'xl') + '</div></div>' +
+      '</div><button class="set-avatar" data-act="av-pick" aria-label="صورة البروفايل">' + av(me, 'xl') +
+        '<span class="set-av-cam">' + svg(IC.camera, 'icon xs') + '</span></button></div>' +
       '<div class="set-card2"><button class="set-name" data-act="set-profile">' + esc(me.name || '') + svg(IC.chev, 'icon xs') + '</button>' +
       '<div class="set-list">' + rows + '</div>' +
       '<div class="set-fine">WhatsAppi · نسخة ' + esc(APP_VER) + '</div></div></div>';
@@ -418,7 +429,6 @@
     return subScreen('البروفايل',
       '<div class="prof-wrap"><button class="prof-av" data-act="av-pick">' + av(me, 'xl') +
       '<span class="prof-cam">' + svg(IC.camera, 'icon sm') + '</span></button>' +
-      '<input type="file" id="av-in" accept="image/*" hidden>' +
       '<label class="lbl">الاسم</label><div class="input"><input id="pf-name" value="' + esc(me.name || '') + '"></div>' +
       '<label class="lbl">النبذة</label><div class="input"><input id="pf-bio" value="' + esc(me.bio || '') + '" placeholder="اكتب حاجة عنك"></div>' +
       '<button class="btn" data-act="set-save-profile">حفظ</button>' +
@@ -512,21 +522,66 @@
     if (name === 'profile' || name === 'settings' || name === 'privacy' || name === 'account') {
       loadSettings().then(function () { if (S.screen) render(); });
     }
-    if (name === 'profile') {
-      setTimeout(function () {
-        var f = document.getElementById('av-in');
-        if (f) f.addEventListener('change', function () { if (f.files && f.files[0]) setAvatar(f.files[0]); f.value = ''; });
-      }, 60);
-    }
+  }
+  function squareJpeg(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        try {
+          var s = Math.min(img.naturalWidth, img.naturalHeight) || 1;
+          var sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2;
+          var cv = document.createElement('canvas'); cv.width = cv.height = 512;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 512, 512);
+          ctx.drawImage(img, sx, sy, s, s, 0, 0, 512, 512);
+          cv.toBlob(function (bl) {
+            URL.revokeObjectURL(url);
+            if (!bl) return rej(new Error('blob'));
+            res(new File([bl], 'avatar.jpg', { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.86);
+        } catch (e) { URL.revokeObjectURL(url); rej(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('image')); };
+      img.src = url;
+    });
   }
   async function setAvatar(file) {
-    if (file.size > 5 * 1024 * 1024) { toast('الصورة كبيرة، أقصى حجم ٥ ميجا'); return; }
-    toast('جاري الرفع…');
+    if (!file) return;
+    if (file.size > 12 * 1024 * 1024) { toast('الصورة كبيرة، أقصى حجم ١٢ ميجا'); return; }
+    toast('جاري رفع الصورة…');
     try {
-      var url = await uploadMedia(file);
+      var small = await squareJpeg(file);
+      var url = await uploadMedia(small);
       S.me = await api('update_me', { p_token: S.token, p_avatar: url });
-      toast('اتحفظت'); render();
+      closeSheets();
+      toast('اتحفظت صورة البروفايل');
+      render();
+      loadChats();
     } catch (e) { toast('الصورة ماراحتش، جرب تاني'); }
+  }
+  async function clearAvatar() {
+    try {
+      S.me = await api('update_me', { p_token: S.token, p_avatar: '' });
+      closeSheets(); toast('اتشالت الصورة'); render(); loadChats();
+    } catch (e) { toast('مش قادر أشيل الصورة، جرب تاني'); }
+  }
+  function avatarSheet() {
+    var me = S.me || {};
+    var has = !!(me.avatar_path || '');
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button>' +
+      '<h2>صورة البروفايل</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding:0">' +
+      '<button class="set-item" data-act="av-camera">' + svg(IC.camera, 'icon ln') + '<span class="si-tx"><b>الكاميرا</b><small>صوّر صورة جديدة</small></span></button>' +
+      '<button class="set-item" data-act="av-gallery">' + svg(IC.image, 'icon ln') + '<span class="si-tx"><b>المعرض</b><small>اختار صورة من جهازك</small></span></button>' +
+      (has ? '<button class="set-item" data-act="av-remove">' + svg(IC.trash, 'icon ln') + '<span class="si-tx"><b>إزالة الصورة</b><small>هترجع الحرف الأول من اسمك</small></span></button>' : '') +
+      '</div><input type="file" id="av-cam" accept="image/*" capture="environment" hidden>' +
+      '<input type="file" id="av-gal" accept="image/*" hidden>', 'sheet-avatar');
+    setTimeout(function () {
+      [['av-cam', 1], ['av-gal', 0]].forEach(function (pair) {
+        var f = document.getElementById(pair[0]);
+        if (f) f.addEventListener('change', function () { if (f.files && f.files[0]) setAvatar(f.files[0]); f.value = ''; });
+      });
+    }, 40);
   }
   function privSheet(key) {
     var st = S.settings || {};
@@ -854,7 +909,10 @@
         catch (e) { toast('مش قادر أحفظ، جرب تاني'); }
         break;
       }
-      case 'av-pick': { var af = document.getElementById('av-in'); if (af) { af.value = ''; af.click(); } break; }
+      case 'av-pick': avatarSheet(); break;
+      case 'av-camera': { var ac = document.getElementById('av-cam'); if (ac) { ac.value = ''; ac.click(); } break; }
+      case 'av-gallery': { var ag = document.getElementById('av-gal'); if (ag) { ag.value = ''; ag.click(); } break; }
+      case 'av-remove': clearAvatar(); break;
       case 'set-theme': {
         var dk = document.documentElement.dataset.theme === 'dark';
         document.documentElement.dataset.theme = dk ? 'light' : 'dark';
@@ -1144,7 +1202,7 @@
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '24';
+      var KEY = 'wa_reset_v', CUR = '25';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
