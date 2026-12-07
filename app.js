@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var CFG = window.WHATSAPPI_CONFIG || window.CHATNA_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '1.8 (build 27)';
+  var APP_VER = '1.8 (build 28)';
   var API = CFG.url, ANON = CFG.anon;
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
@@ -167,9 +167,25 @@
   }
   async function boot() {
     if (!S.token) { render(); return; }
-    try { var me = await api('me', { p_token: S.token }); if (!me) throw new Error('auth'); S.me = me; }
-    catch (e) { S.token = null; localStorage.removeItem('wa_token'); render(); return; }
-    render(); loadChats(); loadStories(); startChatsPoll();
+    var me = null, lastErr = null, i;
+    for (i = 0; i < 3; i++) {
+      try { me = await api('me', { p_token: S.token }); lastErr = null; break; }
+      catch (e) {
+        lastErr = e;
+        var code = String((e && (e.code || e.message)) || '');
+        if (code === 'auth' || /token|jwt|session/i.test(code)) break;
+        await new Promise(function (r) { setTimeout(r, 600 * (i + 1)); });
+      }
+    }
+    if (me) { S.me = me; render(); loadChats(); loadStories(); startChatsPoll(); return; }
+    var c2 = String((lastErr && (lastErr.code || lastErr.message)) || '');
+    if (c2 === 'auth' || /token|jwt|session/i.test(c2)) {
+      /* the server really rejected this token: sign out */
+      S.token = null; localStorage.removeItem('wa_token'); render(); return;
+    }
+    /* network trouble only: keep the session, never sign the user out */
+    elog('boot network: ' + c2);
+    fatal('مش قادر أوصل للسيرفر. اتأكد من النت وجرب تاني. حسابك زي ما هو.');
   }
   function logout() { S.token = null; S.me = null; S.screen = null; S.screenVal = null; localStorage.removeItem('wa_token'); stopPolls(); render(); }
 
@@ -1408,7 +1424,7 @@
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '27';
+      var KEY = 'wa_reset_v', CUR = '28';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
