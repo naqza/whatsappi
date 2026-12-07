@@ -754,3 +754,32 @@ html[data-theme="dark"] .set-item{border-color:#1C2A24}
 html[data-theme="dark"] .set-band{background-color:#12301F}
 html[data-theme="dark"] .si-tx small,html[data-theme="dark"] .set-val{color:#8FA79D}
 html[data-theme="dark"] .set-list.card,html[data-theme="dark"] .soon-box,html[data-theme="dark"] .prof-wrap{background:#101C17}
+
+/* ---------- home screen (WhatsApp layout, our skin) ---------- */
+.home-top .wordmark{color:#128C7E;font-size:23px;font-weight:800;letter-spacing:-.2px}
+.home-search{display:flex;align-items:center;gap:10px;margin:2px 14px 10px;background:#F0F3F1;border-radius:24px;padding:11px 16px;color:#5C7268}
+.home-search svg{width:19px;height:19px;flex:0 0 auto}
+.home-search input{flex:1;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);outline:none;min-width:0}
+.chips{display:flex;gap:8px;padding:0 14px 8px;align-items:center}
+.chip{border:1.4px solid #D7E2DC;background:#fff;color:#3C554B;border-radius:20px;padding:7px 15px;font:inherit;font-size:13.5px;font-weight:600}
+.chip.on{background:#DCF8E4;border-color:#DCF8E4;color:#0B5E4A}
+.chip.plus{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%}
+.chat-list{padding-bottom:100px}
+.chat-row{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid #F1F5F2}
+.chat-row .meta{flex:1;min-width:0}
+.chat-row .l1{display:flex;align-items:center;gap:8px}
+.chat-row .name{flex:1;font-size:16.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-row .time{font-size:12px;color:#7C8F86}
+.chat-row .time.un{color:#128C7E;font-weight:600}
+.chat-row .l2{display:flex;align-items:center;gap:6px;margin-top:3px}
+.chat-row .last{flex:1;font-size:13.5px;color:#6C8279;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.chat-row .last .tk{display:inline-grid;place-items:center;color:#8AA197}
+.chat-row .last .tk.read{color:#34B7F1}
+.chat-row .last .tk svg{width:17px;height:17px}
+.chat-row .unread{background:#25D366;color:#fff;font-style:normal;font-size:12px;font-weight:700;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;padding:0 6px}
+.fab{left:auto;right:18px;background:#25D366;border-radius:50%;box-shadow:0 12px 24px -10px rgba(37,211,102,.7)}
+html[data-theme="dark"] .home-search{background:#16241E;color:#8FA79D}
+html[data-theme="dark"] .chip{background:#101C17;border-color:#22332B;color:#C9DAD2}
+html[data-theme="dark"] .chip.on{background:#123A2A;border-color:#123A2A;color:#7FE3AE}
+html[data-theme="dark"] .chat-row{border-color:#16241E}
+html[data-theme="dark"] .chat-row .name{color:#EAF4EE}
