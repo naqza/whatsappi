@@ -1426,7 +1426,9 @@
       '<style>@keyframes waspin{to{transform:rotate(360deg)}}</style>';
     document.body.appendChild(d);
   }
+  var updatingNow = false;
   function hardRefresh(served) {
+    updatingNow = true;
     try { sessionStorage.setItem('wa_upd', '1'); } catch (e) { }
     try { localStorage.setItem('wa_build', served); } catch (e) { }
     updatingCard();
@@ -1486,7 +1488,7 @@
   }
   /* check the served build id first, then boot; never wait longer than 2.5s for it */
   var started = false;
-  function startOnce() { if (started) return; started = true; startApp(); }
+  function startOnce() { if (started || updatingNow) return; started = true; startApp(); }
   checkBuild();
   setTimeout(startOnce, 2500);
   var bootWatch = setInterval(function () { if (updChecked) { clearInterval(bootWatch); startOnce(); } }, 120);
