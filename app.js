@@ -1,7 +1,7 @@
 
 (function () {
   'use strict';
-  var CFG = window.CHATNA_CONFIG || {};
+  var CFG = window.WHATSAPPI_CONFIG || {};
   var API = CFG.url, ANON = CFG.anon;
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
@@ -53,6 +53,7 @@
     camera: '<path d="M4 8.2h3l1.4-2h7.2l1.4 2h3a1.6 1.6 0 011.6 1.6v8a1.6 1.6 0 01-1.6 1.6H4A1.6 1.6 0 012.4 19.8v-8A1.6 1.6 0 014 8.2z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="14" r="3.3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
     tick1: '<path d="M4 12.5l4 4 8-8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     tick2: '<path d="M2 12.5l4 4 8-8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 16.5l1.5 1.5 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    clip: '<path d="M16.5 7.5l-6.8 6.8a3 3 0 104.2 4.2l7-7a4.6 4.6 0 10-6.5-6.5l-7 7a6.2 6.2 0 108.8 8.8l5.6-5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     lock: '<rect x="4.5" y="10" width="15" height="10" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7.6a4 4 0 018 0V10" fill="none" stroke="currentColor" stroke-width="1.8"/>'
   };
@@ -85,14 +86,18 @@
 
   /* ---------- auth ---------- */
   function authScreen() {
+    var signup = S.authMode === 'signup';
     return '<div class="auth"><div class="auth-card">' +
       '<div class="brand">WhatsAppi</div>' +
       '<div class="sub">شات بسيط وسريع، برقم موبايلك</div>' +
+      '<div class="seg"><button data-act="auth-mode" data-v="login" class="' + (!signup ? 'on' : '') + '">دخول</button>' +
+      '<button data-act="auth-mode" data-v="signup" class="' + (signup ? 'on' : '') + '">حساب جديد</button></div>' +
+      (signup ? '<label class="lbl">الاسم</label><div class="input"><input id="f-name" placeholder="اسمك" autocomplete="name"></div>' : '') +
       '<label class="lbl">رقم الموبايل</label><div class="input"><span class="cc">EG +20</span><input id="f-phone" inputmode="numeric" placeholder="01012345678" autocomplete="tel"></div>' +
-      '<label class="lbl">الاسم (لو أول مرة)</label><div class="input"><input id="f-name" placeholder="اسمك" autocomplete="name"></div>' +
+      '<label class="lbl">كلمة السر</label><div class="input"><input id="f-pass" type="password" placeholder="6 حروف أو أرقام على الأقل" autocomplete="' + (signup ? 'new-password' : 'current-password') + '"></div>' +
       '<div class="err" id="auth-err"></div>' +
-      '<button class="btn" id="auth-btn" data-act="auth-go">دخول</button>' +
-      '<div class="fine">اكتب رقمك وتدخل على طول. لو الرقم جديد هيتعمل حساب باسمك، ولو رجعت بنفس الرقم هترجع لنفس الحساب.</div>' +
+      '<button class="btn" id="auth-btn" data-act="auth-go">' + (signup ? 'اعمل حساب' : 'دخول') + '</button>' +
+      '<div class="fine">' + (signup ? 'بتسجل برقم موبايلك وكلمة سر، وكل حد مسجل في WhatsAppi تقدر تعمل معاه شات.' : 'لو معندكش حساب، اضغط حساب جديد فوق.') + '</div>' +
       '</div></div>';
   }
   function normPhone(v) {
@@ -103,19 +108,22 @@
     return d;
   }
   async function doAuth() {
-    var phoneEl = $('#f-phone'), nameEl = $('#f-name'), errEl = $('#auth-err');
-    var phone = normPhone(phoneEl && phoneEl.value), name = nameEl ? nameEl.value.trim() : '';
+    var phoneEl = $('#f-phone'), passEl = $('#f-pass'), nameEl = $('#f-name'), errEl = $('#auth-err');
+    var phone = normPhone(phoneEl && phoneEl.value), pass = passEl ? passEl.value : '', name = nameEl ? nameEl.value.trim() : '';
     function fail(m) { if (errEl) errEl.textContent = m; }
     if (!/^20\d{9,10}$/.test(phone)) return fail('اكتب رقم موبايل مصري صح، مثال 01012345678');
+    if (pass.length < 6) return fail('كلمة السر لازم 6 حروف أو أرقام على الأقل');
+    if (S.authMode === 'signup' && name.length < 2) return fail('اكتب اسمك');
     var btn = $('#auth-btn'); if (btn) { btn.disabled = true; btn.textContent = 'لحظة…'; }
     try {
-      var r = await api('enter', { p_phone: phone, p_name: name || null });
+      var r = S.authMode === 'signup' ? await api('signup', { p_phone: phone, p_pass: pass, p_name: name })
+        : await api('login', { p_phone: phone, p_pass: pass });
       S.token = r.token; localStorage.setItem('wa_token', r.token); S.me = r.account;
       await boot();
     } catch (e) {
       var c = e && e.code;
-      fail(c === 'name' ? 'الرقم ده جديد، اكتب اسمك عشان نعمل الحساب' : c === 'phone' ? 'اكتب رقم موبايل مصري صح' : 'حصلت مشكلة، جرب تاني');
-      if (btn) { btn.disabled = false; btn.textContent = 'دخول'; }
+      fail(c === 'taken' ? 'الرقم ده مسجل قبل كده، جرب تدخل بيه' : c === 'bad' ? 'الرقم أو كلمة السر غلط' : c === 'phone' ? 'اكتب رقم موبايل مصري صح' : c === 'pass' ? 'كلمة السر لازم 6 حروف أو أرقام' : 'حصلت مشكلة، جرب تاني');
+      if (btn) { btn.disabled = false; btn.textContent = S.authMode === 'signup' ? 'اعمل حساب' : 'دخول'; }
     }
   }
   async function boot() {
@@ -161,6 +169,28 @@
       S.msgs = list; S.lastAt = list.length ? list[list.length - 1].created_at : null;
     } catch (e) { S.msgs = []; }
     renderMsgs();
+  }
+  function uploadMedia(file) {
+    var ext = (file.name && file.name.split('.').pop()) || (file.type.indexOf('video') === 0 ? 'mp4' : file.type.indexOf('audio') === 0 ? 'webm' : 'jpg');
+    var path = 'wa/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+    return fetch(API + '/storage/v1/object/wamedia/' + path, {
+      method: 'POST',
+      headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' },
+      body: file
+    }).then(function (r) {
+      if (!r.ok) throw new Error('upload');
+      return API + '/storage/v1/object/public/wamedia/' + path;
+    });
+  }
+  async function sendMedia(file) {
+    if (!S.chat) return;
+    var kind = file.type.indexOf('video') === 0 ? 'video' : file.type.indexOf('audio') === 0 ? 'voice' : 'image';
+    toast('جاري الرفع…');
+    try {
+      var url = await uploadMedia(file);
+      var m = await api('send', { p_token: S.token, p_chat: S.chat.chat_id, p_kind: kind, p_body: null, p_media: url });
+      S.msgs.push(m); S.lastAt = m.created_at; renderMsgs(); loadChats(); toast('اتبعتت');
+    } catch (e) { toast('الملف ماراحش، جرب تاني'); }
   }
   async function sendMsg() {
     var inp = $('#m-input'); if (!inp || !S.chat) return;
@@ -331,8 +361,10 @@
       '<button class="tb-btn" data-act="call-soon" aria-label="مكالمة">' + svg(IC.calls, 'icon sm') + '</button>' +
       '<button class="tb-btn" data-act="main-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button></div>' +
       '<div class="msgs" id="msgs"></div>' +
-      '<div class="composer"><div class="box"><input id="m-input" placeholder="رسالة" autocomplete="off"></div>' +
-      '<button class="send" data-act="send" id="send-btn" aria-label="إرسال">' + svg(IC.send) + '</button></div></div>';
+      '<div class="composer"><button class="cb" data-act="attach" aria-label="إرفاق">' + svg(IC.clip) + '</button>' +
+      '<div class="box"><input id="m-input" placeholder="رسالة" autocomplete="off"></div>' +
+      '<button class="send" data-act="send" id="send-btn" aria-label="إرسال">' + svg(IC.send) + '</button>' +
+      '<input type="file" id="media-in" accept="image/*,video/*" hidden></div></div>';
   }
   function demoThread(id) {
     var d = DEMO.filter(function (x) { return x.id === id; })[0]; if (!d) return;
@@ -357,8 +389,14 @@
       var d = new Date(m.created_at), dl = d.toDateString();
       if (dl !== lastDay) { html += '<div class="daysep"><span>' + dayLabel(d) + '</span></div>'; lastDay = dl; }
       var mine = m.sender_id === S.me;
-      var txt = m.deleted_at ? 'تم حذف هذه الرسالة' : (m.body || (m.kind === 'image' ? 'صورة' : m.kind === 'video' ? 'فيديو' : m.kind === 'voice' ? 'رسالة صوتية' : ''));
-      html += '<div class="bub ' + (mine ? 'out' : 'in') + '"><div class="txt">' + esc(txt) + '</div>' +
+      var txt = m.deleted_at ? 'تم حذف هذه الرسالة' : (m.body || '');
+      var media = '';
+      if (!m.deleted_at && m.media_path) {
+        if (m.kind === 'image') media = '<img class="bub-img" src="' + esc(m.media_path) + '" alt="">';
+        else if (m.kind === 'video') media = '<video class="bub-vid" src="' + esc(m.media_path) + '" controls playsinline></video>';
+        else if (m.kind === 'voice') media = '<audio class="bub-aud" src="' + esc(m.media_path) + '" controls></audio>';
+      }
+      html += '<div class="bub ' + (mine ? 'out' : 'in') + '">' + media + (txt ? '<div class="txt">' + esc(txt) + '</div>' : '') +
         '<div class="foot">' + (m.edited_at ? '<span>تم التعديل</span>' : '') + '<span>' + timeShort(d) + '</span>' +
         (mine ? '<span class="tick">' + svg(IC.tick2, 'tick') + '</span>' : '') + '</div></div>';
     });
@@ -366,6 +404,8 @@
     box.scrollTop = box.scrollHeight;
   }
   function wireComposer() {
+    var fi = $('#media-in');
+    if (fi) fi.addEventListener('change', function () { if (fi.files && fi.files[0]) sendMedia(fi.files[0]); });
     var inp = $('#m-input'); if (!inp) return;
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendMsg(); } });
   }
@@ -420,6 +460,7 @@
       case 'close-demo': S.demo = null; render(); break;
       case 'close-chat': S.chat = null; stopPolls(); startChatsPoll(); loadChats(); render(); break;
       case 'send': sendMsg(); break;
+      case 'attach': { var fi = document.querySelector('#media-in'); if (fi) { fi.value = ''; fi.click(); } break; }
       case 'post-status': postStatusSheet(); break;
       case 'st-bg': {
         S._stBg = Number(val);
