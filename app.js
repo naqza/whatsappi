@@ -313,6 +313,13 @@
       });
     });
   }
+  function stThumb(g) {
+    var list = (g && g.stories) || [];
+    var m = list.filter(function (x) { return x.media_path; }).slice(-1)[0];
+    if (!m) return '';
+    if (m.kind === 'video') return '<span class="st-thumb"><video src="' + esc(m.media_path) + '" muted playsinline preload="metadata"></video><i class="st-play">▶</i></span>';
+    return '<span class="st-thumb"><img src="' + esc(m.media_path) + '" alt=""></span>';
+  }
   function statusTab() {
     var mine = S.stories.filter(function (g) { return g.mine; })[0];
     var others = S.stories.filter(function (g) { return !g.mine; });
