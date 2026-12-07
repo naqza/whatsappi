@@ -878,7 +878,7 @@
       }
       case 'open-status': openStatus(val); break;
       case 'open-status-mine': openMyStatus(); break;
-      case 'close-viewer': stopViewerTicker(); S.viewer = null; render(); loadStories(); break;
+      case 'close-viewer': closeViewer(); break;
       case 'story-next': {
         if (!S.viewer) break;
         if (S.viewer.idx < S.viewer.group.stories.length - 1) { S.viewer.idx++; renderViewer(); }
@@ -933,11 +933,12 @@
     if (S.chat) return 'chat';
     return null;
   }
+  function closeViewer() { stopViewerTicker(); S.viewer = null; render(); loadStories(); }
   window.__waBack = function () {
     var t = backTarget();
     elog('back press -> ' + (t ? 'closing ' + t : 'nothing to close (root)'));
     elog('back: ' + (t || 'root'));
-    if (t === 'viewer') { stopViewerTicker(); S.viewer = null; render(); loadStories(); return true; }
+    if (t === 'viewer') { closeViewer(); return true; }
     if (t === 'sheet') { closeSheets(); return true; }
     if (t === 'screen') { S.screen = (S.screen === 'settings') ? null : 'settings'; S.screenVal = null; render(); return true; }
     if (t === 'demo') { S.demo = null; render(); return true; }
