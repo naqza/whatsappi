@@ -807,3 +807,55 @@ html[dir="ltr"] .chat-row .last{flex-direction:row-reverse;justify-content:flex-
 html[dir="ltr"] .viewer .bars{direction:ltr}
 html[dir="ltr"] .stp-cap input,html[dir="ltr"] .home-search input{text-align:left}
 html[dir="ltr"] .chip.plus{margin-inline-start:auto}
+
+/* ---------- chat fidelity pass ---------- */
+.chat .msgs.wall{background-color:#EFF4EC;background-size:300px 300px;background-repeat:repeat;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><g fill='none' stroke='%230B7A63' stroke-opacity='.10' stroke-width='2'><circle cx='34' cy='30' r='10'/><rect x='86' y='18' width='40' height='26' rx='10'/><path d='M180 26l9 14h-18z'/><path d='M236 40c9-9 20-4 20 5s-11 13-20 5z'/><circle cx='60' cy='104' r='8'/><path d='M120 96h26M133 84v24'/><path d='M196 92h30v20h-18l-8 8z'/><circle cx='256' cy='106' r='9'/><path d='M20 168c10-10 22-5 22 5s-12 14-22 5z'/><rect x='84' y='158' width='34' height='22' rx='8'/><path d='M170 156l8 12h-16z'/><circle cx='228' cy='170' r='10'/><path d='M262 156h18M271 147v18'/><circle cx='36' cy='236' r='9'/><path d='M92 228h28M106 214v28'/><path d='M168 240c9-9 20-4 20 5s-11 13-20 5z'/><rect x='216' y='226' width='38' height='24' rx='9'/></g></svg>")}
+html[data-theme="dark"] .chat .msgs.wall{background-color:#0A1418;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><g fill='none' stroke='%2375E0A8' stroke-opacity='.07' stroke-width='2'><circle cx='34' cy='30' r='10'/><rect x='86' y='18' width='40' height='26' rx='10'/><path d='M180 26l9 14h-18z'/><path d='M236 40c9-9 20-4 20 5s-11 13-20 5z'/><circle cx='60' cy='104' r='8'/><path d='M120 96h26M133 84v24'/><path d='M196 92h30v20h-18l-8 8z'/><circle cx='256' cy='106' r='9'/><path d='M20 168c10-10 22-5 22 5s-12 14-22 5z'/><rect x='84' y='158' width='34' height='22' rx='8'/><path d='M170 156l8 12h-16z'/><circle cx='228' cy='170' r='10'/><path d='M262 156h18M271 147v18'/><circle cx='36' cy='236' r='9'/><path d='M92 228h28M106 214v28'/><path d='M168 240c9-9 20-4 20 5s-11 13-20 5z'/><rect x='216' y='226' width='38' height='24' rx='9'/></g></svg>")}
+.msgs{padding:10px 8px 10px;gap:3px}
+.bub{max-width:79%;padding:6px 9px 6px;border-radius:12px;border:0;box-shadow:0 1px 1px rgba(11,20,26,.13);font-size:15px;line-height:1.36}
+.bub.in{background:#fff;border-start-start-radius:4px;border-start-end-radius:12px}
+.bub.out{background:#E4FBD8;border-start-end-radius:4px;border-start-start-radius:12px}
+html[data-theme="dark"] .bub.out{background:#12463A;border:0}
+html[data-theme="dark"] .bub.in{background:#16242C;border:0}
+.bub.tail::after{content:'';position:absolute;bottom:0;width:9px;height:12px;background:inherit}
+.bub.in.tail::after{inset-inline-start:-6px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.bub.out.tail::after{inset-inline-end:-6px;clip-path:polygon(0 0,100% 100%,0 100%)}
+.bub .txt{padding:0 1px}
+.bub .foot{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin-top:2px;font-size:10.5px;color:#7C8F85;line-height:1}
+.bub .foot .ed{font-size:10px;opacity:.85}
+.bub .tick svg{width:15px;height:15px}
+.bub .tick{display:inline-flex;color:#8FA69B}
+.bub .tick.read{color:#1FA855}
+.bub.media{padding:4px 4px 4px}
+.bub.media .mimg img,.bub.media .mvid video{display:block;max-width:250px;border-radius:9px;max-height:320px;object-fit:cover}
+.bub.media .foot{position:absolute;inset-inline-end:8px;bottom:7px;background:rgba(255,255,255,.86);border-radius:9px;padding:2px 7px;margin:0}
+.bub.media .txt{padding:4px 5px 0}
+.bub.media .foot{position:static;background:none;padding:0}
+.bub.media:has(.mimg) .foot,.bub.media:has(.mvid) .foot{position:absolute}
+.voice{display:flex;align-items:center;gap:9px;min-width:196px;padding:3px 2px}
+.voice .pl{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#12A150;color:#fff;flex:0 0 auto;border:0}
+.voice .pl svg{width:13px;height:13px;fill:#fff}
+.voice .wf{flex:1;display:flex;align-items:center;gap:2px;height:22px;overflow:hidden}
+.voice .wf b{width:2.5px;border-radius:2px;background:#BFCEC6;display:block;flex:0 0 auto}
+.voice .wf b.on{background:#12A150}
+.voice .dur{font-size:11.5px;color:#6B7C74;min-width:26px;text-align:end;font-variant-numeric:tabular-nums}
+.voice .spd{font-size:11px;font-weight:700;color:#3C4F46;background:#EEF4EF;border-radius:10px;padding:3px 7px;border:0}
+html[data-theme="dark"] .voice .spd{background:#1E3038;color:#CFE4DA}
+.composer{gap:6px;padding:7px 8px calc(7px + var(--sab, env(safe-area-inset-bottom)))}
+.composer .cb.out{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#5E7268;background:none;border:0;flex:0 0 auto}
+.composer .cb.out svg{width:22px;height:22px;fill:none}
+.composer .send{width:50px;height:50px}
+.rec-bar{position:absolute;inset-inline:8px;bottom:calc(8px + var(--sab, env(safe-area-inset-bottom)));height:52px;border-radius:26px;
+  background:#fff;box-shadow:0 10px 24px -12px rgba(0,0,0,.4);display:flex;align-items:center;gap:10px;padding:0 14px;z-index:4}
+.rec-bar .rec-x{width:32px;height:32px;border-radius:50%;background:#F2F5F3;display:grid;place-items:center;color:#B23B3B;border:0}
+.rec-bar .rec-dot{width:10px;height:10px;border-radius:50%;background:#E23B3B;animation:recpulse 1s infinite}
+.rec-bar #rec-t{font-variant-numeric:tabular-nums;font-size:15px;color:#2A3D34;font-weight:600}
+@keyframes recpulse{0%,100%{opacity:1}50%{opacity:.25}}
+.to-bottom{position:absolute;inset-inline-end:14px;bottom:calc(76px + var(--sab, env(safe-area-inset-bottom)));width:40px;height:40px;border-radius:50%;
+  background:#fff;color:#5E7268;display:grid;place-items:center;box-shadow:0 8px 20px -10px rgba(0,0,0,.5);z-index:5;border:0}
+.to-bottom svg{width:20px;height:20px}
+.emoji-panel{position:fixed;inset-inline:8px;bottom:calc(72px + var(--sab, env(safe-area-inset-bottom)));z-index:20}
+.daysep{align-self:center;background:rgba(255,255,255,.9);color:#5E7268;font-size:11.5px;padding:4px 12px;border-radius:10px;margin:6px 0;box-shadow:0 1px 1px rgba(11,20,26,.12)}
+html[data-theme="dark"] .daysep{background:rgba(22,36,44,.9);color:#B9C9C1}
