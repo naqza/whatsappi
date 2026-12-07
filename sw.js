@@ -1,4 +1,4 @@
-var CACHE = 'whatsappi-29';
+var CACHE = 'whatsappi-30';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icons/wa-192.png', './icons/wa-512.png'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () { }); })); });
 self.addEventListener('activate', function (e) {
