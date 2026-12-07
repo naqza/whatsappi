@@ -9,6 +9,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (/\.apk$/i.test(url.pathname)) return;
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req, { cache: 'no-store' }).catch(function () { return caches.match('./index.html'); }));
     return;
