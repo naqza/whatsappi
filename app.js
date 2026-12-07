@@ -314,7 +314,7 @@
       ? '<div class="vfoot docked"><div class="dock-head"><b>شوهدت بواسطة ' + (st.views || 0) + '</b><div class="spacer"></div>' +
         '<button class="dock-ic" data-act="story-del" data-v="' + esc(st.id) + '" aria-label="حذف">✕</button></div><div class="dock-list" id="dock-list"></div></div>'
       : '<div class="vfoot docked"><div class="srep-row" style="display:flex">' +
-        ['❤️', '😂', '😮', '😢', '🙏', '👍'].map(function (e) { return '<button data-act="story-react" data-v="' + e + '" style="font-size:22px;background:none;border:0;padding:6px 8px">' + e + '</button>'; }).join('') + '</div></div>';
+        ['❤️', '😂', '😮', '😢', '🔥', '👍'].map(function (e) { return '<button data-act="story-react" data-v="' + e + '" style="font-size:22px;background:none;border:0;padding:6px 8px">' + e + '</button>'; }).join('') + '</div></div>';
     return '<div class="viewer">' +
       '<div class="bars">' + bars + '</div>' +
       '<div class="vhead">' + av({ name: g.name, hue: g.hue, avatar_path: g.avatar_path }, 'sm') +
