@@ -953,14 +953,14 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
     var t = e.changedTouches && e.changedTouches[0];
     var x = t ? t.clientX : null, y = t ? t.clientY : null;
     refresh(x, y);
-    rescue(x, y);
+    if (rescue(x, y)) { try { e.preventDefault(); } catch (err) {} }
   }
   /* if an invisible layer sits on top, reach through it to the real control */
   function rescue(x, y){
-    if (typeof x !== 'number') return;
+    if (typeof x !== 'number') return false;
     var top = document.elementFromPoint(x, y);
-    if (!top) return;
-    if (top.tagName === 'INPUT' || top.tagName === 'TEXTAREA' || (top.closest && top.closest('[data-act]'))) return;
+    if (!top) return false;
+    if (top.tagName === 'INPUT' || top.tagName === 'TEXTAREA' || (top.closest && top.closest('[data-act]'))) return false;
     var hidden = [], el = top, target = null, i;
     for (i = 0; i < 6 && el && el !== document.body; i++){
       hidden.push([el, el.style.pointerEvents]);
@@ -971,19 +971,22 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
       el = below;
     }
     for (i = 0; i < hidden.length; i++) hidden[i][0].style.pointerEvents = hidden[i][1];
-    if (!target) return;
+    if (!target) return false;
     try {
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
         target.focus();
         if (target.setSelectionRange) { var n = target.value.length; try { target.setSelectionRange(n, n); } catch (e) {} }
+        setTimeout(function () { try { target.focus(); } catch (e) {} }, 0);
       } else {
         target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
       }
       var d = document.getElementById('wa-diag');
-      if (d) d.textContent += ' · rescued:' + target.tagName;
-    } catch (e) {}
+      if (d) d.setAttribute('data-rescued', target.tagName);
+      return true;
+    } catch (e) { return false; }
   }
-  document.addEventListener('touchstart', onTouch, true);
+  try { document.addEventListener('touchstart', onTouch, { capture: true, passive: false }); }
+  catch (err) { document.addEventListener('touchstart', onTouch, true); }
   document.addEventListener('touchend', function(e){ var t = e.changedTouches && e.changedTouches[0]; if (t) refresh(t.clientX, t.clientY); }, true);
   document.addEventListener('click', function(e){ var d = document.getElementById('wa-diag'); if (d && !/rescued/.test(d.textContent)) refresh(e.clientX, e.clientY); }, true);
 })();
@@ -999,7 +1002,7 @@ html[data-theme="dark"] .soon-card p{color:#A9BDB4}
 window.WHATSAPPI_CONFIG = {
   url: "https://wfgmyfchzicxalewlqrj.supabase.co",
   anon: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ215ZmNoemljeGFsZXdscXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MDY0MTksImV4cCI6MjExMjA4MjQxOX0._-063G1Cc2olaOgxm7bVNNSZbPfZyK1NN5ackUP2o0Q",
-  version: "whatsappi-30"
+  version: "whatsappi-31"
 };
 
 /* legacy alias so an old cached bundle never boots with an empty config */
@@ -1011,7 +1014,7 @@ try { window.CHATNA_CONFIG = window.CHATNA_CONFIG || window.WHATSAPPI_CONFIG; } 
 (function () {
   'use strict';
   var CFG = window.WHATSAPPI_CONFIG || window.CHATNA_CONFIG || window.APP_CONFIG || {};
-  var APP_VER = '1.8 (build 30)';
+  var APP_VER = '1.8 (build 31)';
   var API = CFG.url, ANON = CFG.anon;
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
@@ -2435,7 +2438,7 @@ try { window.CHATNA_CONFIG = window.CHATNA_CONFIG || window.WHATSAPPI_CONFIG; } 
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '30';
+      var KEY = 'wa_reset_v', CUR = '31';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
