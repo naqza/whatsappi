@@ -233,14 +233,14 @@
     if (S.demo) { root.innerHTML = demoChatScreen(S.demo); return; }
     if (S.chat) { root.innerHTML = chatScreen(); renderMsgs(); wireComposer(); return; }
     root.innerHTML = shell();
+    if (S.tab === 'chats' && !S.screen) wireHome();
   }
   function shell() {
     var title = { chats: 'WhatsAppi', status: 'التحديثات', communities: 'المجتمعات', calls: 'المكالمات', me: 'الإعدادات' }[S.tab] || 'WhatsAppi';
     var right = '';
-    if (S.tab === 'chats') right = '<button class="tb-btn" data-act="tab-camera" aria-label="الكاميرا">' + svg(IC.camera, 'icon sm') + '</button>' +
-      '<button class="tb-btn" data-act="tab-search" aria-label="بحث">' + svg(IC.search, 'icon sm') + '</button>';
+    if (S.tab === 'chats') right = '<button class="tb-btn" data-act="tab-camera" aria-label="الكاميرا">' + svg(IC.camera, 'icon sm') + '</button>';
     if (S.tab === 'calls') right = '<button class="tb-btn" data-act="new-chat" aria-label="مكالمة جديدة">' + svg(IC.plus, 'icon sm') + '</button>';
-    var head = '<div class="topbar"><div class="wordmark">' + esc(title) + '</div><div class="spacer"></div>' + right +
+    var head = '<div class="topbar' + (S.tab === 'chats' ? ' home-top' : '') + '"><div class="wordmark">' + esc(title) + '</div><div class="spacer"></div>' + right +
       '<button class="tb-btn" data-act="main-menu" aria-label="المزيد">' + svg(IC.dots, 'icon sm') + '</button></div>';
     var body = S.tab === 'chats' ? chatsTab() : S.tab === 'status' ? statusTab() :
       S.tab === 'communities' ? soonTab('المجتمعات', 'المجتمعات لسه بتتبني. لحد ساعتها استخدم المحادثات العادية.') :
@@ -257,33 +257,60 @@
     return '<div class="tabbar">' + b('chats', 'المحادثات', IC.chats) + b('status', 'التحديثات', IC.status) + b('communities', 'المجتمعات', IC.comm) + b('calls', 'المكالمات', IC.calls) + '</div>';
   }
   function chatsTab() {
-    if (!S.chats.length) {
-      if (CFG.demo === false) return '<div class="empty"><b>مفيش محادثات لسه</b>اضغط الزرار الأخضر وابدأ شات مع أي حد مسجل في WhatsAppi.</div>';
-      return '<div class="demo-note">محادثات تجريبية للعرض، مش بيانات حقيقية. ابدأ شات حقيقي من الزرار الأخضر.</div>' +
+    var q = (S.q || '').trim().toLowerCase();
+    var filter = S.filter || 'all';
+    var realUnread = (S.chats || []).reduce(function (n, c) { return n + (Number(c.unread) || 0); }, 0);
+    var demo = !S.chats.length && CFG.demo !== false;
+    var rows = '';
+    if (demo) {
+      rows = '<div class="demo-note">محادثات تجريبية للعرض، مش بيانات حقيقية. ابدأ شات حقيقي من الزرار الأخضر.</div>' +
         DEMO.map(function (d) {
-          return '<div class="chat-row" data-act="open-demo" data-v="' + d.id + '">' + av({ name: d.name, hue: d.hue, avatar_path: d.photo }, 'md') +
-            '<div class="meta"><div class="l1"><div class="name">' + esc(d.name) + '</div><div class="time">' + esc(d.at) + '</div></div>' +
+          return '<div class="chat-row" data-act="open-demo" data-v="' + d.id + '" data-s="' + esc((d.name + ' ' + d.last).toLowerCase()) + '">' +
+            av({ name: d.name, hue: d.hue, avatar_path: d.photo }, 'md') +
+            '<div class="meta"><div class="l1"><div class="name">' + esc(d.name) + '</div>' +
+            '<div class="time' + (d.unread ? ' un' : '') + '">' + esc(d.at) + '</div></div>' +
             '<div class="l2"><div class="last">' + esc(d.last) + '</div>' + (d.unread ? '<i class="unread">' + d.unread + '</i>' : '') + '</div></div>' +
             '<span class="demo-tag">تجريبي</span></div>';
         }).join('');
+    } else if (!S.chats.length) {
+      rows = '<div class="empty"><b>مفيش محادثات لسه</b>اضغط الزرار الأخضر وابدأ شات مع أي حد مسجل في WhatsAppi.</div>';
+    } else {
+      rows = S.chats.map(function (c) {
+        var when = c.last_at ? timeShort(new Date(c.last_at)) : '';
+        var un = Number(c.unread) || 0;
+        var mine = c.last_sender && c.last_sender === (S.me && S.me.id);
+        var pre = mine ? 'أنت: ' : '';
+        var last = c.last_body ? pre + c.last_body : (c.last_kind && c.last_kind !== 'text' ? pre + 'رسالة' : 'ابدأ المحادثة');
+        var ticks = mine ? '<span class="tk' + (c.other_read ? ' read' : '') + '">' + svg(IC.tick2, 'icon xs') + '</span>' : '';
+        return '<div class="chat-row" data-act="open-chat" data-v="' + esc(c.chat_id) + '" data-unread="' + (un ? 1 : 0) + '" data-s="' + esc((c.other_name + ' ' + last).toLowerCase()) + '">' +
+          av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'md') +
+          '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div>' +
+          '<div class="time' + (un ? ' un' : '') + '">' + when + '</div></div>' +
+          '<div class="l2"><div class="last">' + ticks + esc(last) + '</div>' + (un ? '<i class="unread">' + un + '</i>' : '') + '</div></div></div>';
+      }).join('');
     }
-    return S.chats.map(function (c) {
-      var when = c.last_at ? timeShort(new Date(c.last_at)) : '';
-      var pre = c.last_sender === S.me ? 'أنت: ' : '';
-      var last = c.last_body ? pre + c.last_body : (c.last_kind && c.last_kind !== 'text' ? pre + 'رسالة' : 'ابدأ المحادثة');
-      var un = Number(c.unread) || 0;
-      return '<div class="chat-row" data-act="open-chat" data-v="' + esc(c.chat_id) + '">' +
-        av({ name: c.other_name, hue: c.other_hue, avatar_path: c.other_avatar }, 'md') +
-        '<div class="meta"><div class="l1"><div class="name">' + esc(c.other_name) + '</div><div class="time">' + when + '</div></div>' +
-        '<div class="l2"><div class="last">' + esc(last) + '</div>' + (un ? '<i class="unread">' + un + '</i>' : '') + '</div></div></div>';
-    }).join('');
+    var chips = '<div class="chips">' +
+      '<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-act="home-filter" data-v="all">الكل</button>' +
+      '<button class="chip' + (filter === 'unread' ? ' on' : '') + '" data-act="home-filter" data-v="unread">غير مقروء' + (realUnread ? ' <b>' + realUnread + '</b>' : '') + '</button>' +
+      '<button class="chip plus" data-act="new-chat" aria-label="محادثة جديدة">' + svg(IC.plus, 'icon xs') + '</button></div>';
+    return '<div class="home"><div class="home-search">' + svg(IC.search, 'icon sm') +
+      '<input id="home-q" placeholder="ابحث" value="' + esc(S.q || '') + '" autocomplete="off"></div>' + chips +
+      '<div class="chat-list" id="chat-list">' + rows + '</div></div>';
   }
-  function stThumb(g) {
-    var list = (g && g.stories) || [];
-    var m = list.filter(function (x) { return x.media_path; }).slice(-1)[0];
-    if (!m) return '';
-    if (m.kind === 'video') return '<span class="st-thumb"><video src="' + esc(m.media_path) + '" muted playsinline preload="metadata"></video><i class="st-play">▶</i></span>';
-    return '<span class="st-thumb"><img src="' + esc(m.media_path) + '" alt=""></span>';
+  function wireHome() {
+    var inp = document.getElementById('home-q');
+    if (!inp) return;
+    inp.addEventListener('input', function () {
+      S.q = inp.value;
+      var q = inp.value.trim().toLowerCase();
+      document.querySelectorAll('#chat-list .chat-row').forEach(function (r) {
+        var hay = r.getAttribute('data-s') || '';
+        var unread = r.getAttribute('data-unread') === '1';
+        var okQ = !q || hay.indexOf(q) !== -1;
+        var okF = (S.filter || 'all') === 'all' || unread;
+        r.style.display = (okQ && okF) ? '' : 'none';
+      });
+    });
   }
   function statusTab() {
     var mine = S.stories.filter(function (g) { return g.mine; })[0];
@@ -729,6 +756,7 @@
       case 'tab': S.tab = val; closeSheets(); render(); if (val === 'status') loadStories(); break;
       case 'tab-search': newChat(); break;
       case 'tab-camera': postStatusSheet(); setTimeout(function () { var c2 = document.getElementById('st-cam-in'); if (c2) { c2.value = ''; c2.click(); } }, 250); break;
+      case 'home-filter': S.filter = val; render(); break;
       case 'main-menu': mainMenu(); break;
       case 'sheet-close': closeSheets(); break;
       case 'new-chat': closeSheets(); newChat(); break;
