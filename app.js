@@ -748,10 +748,12 @@
     var d = document.createElement('div'); d.className = 'sheet-dim'; d.setAttribute('data-act', 'sheet-close');
     var s = document.createElement('div'); s.className = 'sheet bottom'; s.id = id || 'sheet-x'; s.innerHTML = html;
     document.body.appendChild(d); document.body.appendChild(s);
+    syncBack();
   }
   function closeSheets() {
     document.querySelectorAll('.sheet.bottom').forEach(function (x) { x.remove(); });
     document.querySelectorAll('.sheet-dim').forEach(function (x) { x.remove(); });
+    setTimeout(syncBack, 0);
   }
   async function newChat() {
     var list = [];
@@ -932,6 +934,7 @@
   }
   window.__waBack = function () {
     var t = backTarget();
+    elog('back press -> ' + (t ? 'closing ' + t : 'nothing to close (root)'));
     elog('back: ' + (t || 'root'));
     if (t === 'viewer') { stopViewerTicker(); S.viewer = null; render(); loadStories(); return true; }
     if (t === 'sheet') { closeSheets(); return true; }
@@ -940,8 +943,13 @@
     if (t === 'chat') { S.chat = null; stopPolls(); startChatsPoll(); loadChats(); render(); return true; }
     return false;
   };
+  window.__waLog = function (m) { elog(m); };
   function syncBack() {
-    try { if (window.WaNative && WaNative.setBackAvailable) WaNative.setBackAvailable(!!backTarget()); } catch (e) { }
+    var t = backTarget();
+    try {
+      if (window.WaNative && WaNative.setBackAvailable) WaNative.setBackAvailable(!!t);
+      if (window.WaNative && WaNative.setCanExit) WaNative.setCanExit(!t);
+    } catch (e) { }
   }
   function showLog() {
     var txt = ELOG.length ? ELOG.join('\n') : 'مفيش أخطاء مسجلة.';
@@ -949,6 +957,13 @@
       '<div class="sheet-body"><pre style="white-space:pre-wrap;font-size:12px;line-height:1.6;direction:ltr;text-align:left">' + esc(txt) + '</pre></div>', 'sheet-log');
   }
 
+  setTimeout(function () {
+    if (typeof window.__waBack !== 'function') {
+      elog('bridge missing -> hard reload');
+      try { localStorage.setItem('wa_hard', '1'); } catch (e) { }
+      location.replace(location.pathname + '?hard=' + Date.now());
+    }
+  }, 1200);
   var savedTheme = localStorage.getItem('wa_theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
   boot();
 })();
