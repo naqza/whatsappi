@@ -32,12 +32,13 @@
     return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
   }
   function lastSeen(t) {
-    if (!t) return 'آخر ظهور مش معروف';
+    var en = currentLang() === 'en';
+    if (!t) return en ? 'last seen unknown' : 'آخر ظهور مش معروف';
     var d = new Date(t), diff = (Date.now() - d.getTime()) / 1000;
-    if (diff < 60) return 'متصل الآن';
-    if (diff < 3600) return 'آخر ظهور قبل ' + Math.floor(diff / 60) + ' دقيقة';
-    if (diff < 86400) return 'آخر ظهور قبل ' + Math.floor(diff / 3600) + ' ساعة';
-    return 'آخر ظهور ' + dayLabel(d) + ' ' + timeShort(d);
+    if (diff < 60) return en ? 'online' : 'متصل الآن';
+    if (diff < 3600) return en ? 'last seen ' + Math.floor(diff / 60) + ' min ago' : 'آخر ظهور قبل ' + Math.floor(diff / 60) + ' دقيقة';
+    if (diff < 86400) return en ? 'last seen ' + Math.floor(diff / 3600) + ' h ago' : 'آخر ظهور قبل ' + Math.floor(diff / 3600) + ' ساعة';
+    return (en ? 'last seen ' : 'آخر ظهور ') + dayLabel(d) + ' ' + timeShort(d);
   }
   var IC = {
     search: '<circle cx="10.8" cy="10.8" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.8 15.8l4.4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -239,11 +240,11 @@
   function render() {
     var root = $('#root');
     setTimeout(syncBack, 0);
-    if (!S.me) { root.innerHTML = authScreen(); return; }
-    if (S.viewer) { root.innerHTML = shell(); renderViewer(); return; }
-    if (S.screen) { root.innerHTML = screenHtml(); return; }
-    if (S.demo) { root.innerHTML = demoChatScreen(S.demo); return; }
-    if (S.chat) { root.innerHTML = chatScreen(); renderMsgs(); wireComposer(); return; }
+    if (!S.me) { root.innerHTML = authScreen(); localize(root); return; }
+    if (S.viewer) { root.innerHTML = shell(); renderViewer(); localize(root); return; }
+    if (S.screen) { root.innerHTML = screenHtml(); localize(root); return; }
+    if (S.demo) { root.innerHTML = demoChatScreen(S.demo); localize(root); return; }
+    if (S.chat) { root.innerHTML = chatScreen(); renderMsgs(); wireComposer(); localize(root); return; }
     root.innerHTML = shell();
     if (S.tab === 'chats' && !S.screen) wireHome();
     localize(root);
@@ -396,7 +397,7 @@
       setRow('bell', 'الإشعارات', 'إشعارات الرسائل والمكالمات', 'set-soon', 'الإشعارات|الإشعارات مش شغالة جوه التطبيق دلوقتي. لو فتحت WhatsAppi من كروم كتطبيق ويب، الإشعارات بتشتغل من إعدادات الموقع.') +
       setRow('db', 'الحفظ والبيانات', 'استهلاك الشبكة والتحميل التلقائي', 'set-soon', 'الحفظ والبيانات|التحميل التلقائي مش متاح للتحكم فيه دلوقتي. الصور والفيديوهات بتتحمل لما تفتحها.') +
       setRow('access', 'إمكانية الوصول', 'تباين أعلى وحجم خط', 'set-soon', 'إمكانية الوصول|التحكم في حجم الخط مش متاح. تقدر تكبّر الخط من إعدادات الموبايل نفسه.') +
-      setRow('globe', 'لغة التطبيق', 'العربية', 'set-lang') +
+      setRow('globe', 'لغة التطبيق', langLabel(), 'set-lang-open') +
       setRow('help', 'المساعدة والدعم', 'تواصل معانا', 'set-help') +
       setRow('invite', 'ادعُ صديقًا', 'ابعتلهم لينك WhatsAppi', 'set-invite') +
       setRow('update', 'تحديثات التطبيق', 'النسخة الحالية', 'set-updates');
@@ -826,7 +827,7 @@
       case 'set-privacy': openScreen('privacy'); break;
       case 'set-account': openScreen('account'); break;
       case 'set-appearance': openScreen('appearance'); break;
-      case 'set-lang': openScreen('lang'); break;
+      case 'set-lang-open': openScreen('lang'); break;
       case 'set-help': openScreen('help'); break;
       case 'set-invite': openScreen('invite'); break;
       case 'set-updates': openScreen('updates'); break;
@@ -1086,7 +1087,11 @@
     'شات بسيط وسريع، برقم موبايلك':'A simple fast chat, with your phone number',
     'بتسجل برقم موبايلك وكلمة سر، وكل حد مسجل في WhatsAppi تقدر تعمل معاه شات.':'Sign up with your phone number and a password; you can chat with anyone registered on WhatsAppi.',
     'لو معندكش حساب، اضغط حساب جديد فوق.':'If you have no account, tap Create account above.',
-    'مفيش نت':'No connection','اتأكد من الاتصال وجرب تاني':'Check your connection and try again','جرب تاني':'Try again'
+    'مفيش نت':'No connection','اتأكد من الاتصال وجرب تاني':'Check your connection and try again','جرب تاني':'Try again','اتحفظ':'Saved','مكالمة جديدة':'New call',
+    'ثيم التطبيق':'Theme','من اليمين للشمال':'Right to left','بيتبع لغة الموبايل':'Follows the phone language',
+    'الاختيار بيتطبق على طول وبيتحفظ على الجهاز وعلى حسابك.':'The choice applies straight away and is saved on this device and on your account.',
+    'اليوم':'Today','أمس':'Yesterday','السبت':'Saturday','الأحد':'Sunday','الاثنين':'Monday','الثلاثاء':'Tuesday','الأربعاء':'Wednesday','الخميس':'Thursday','الجمعة':'Friday',
+    'اتمسحت':'Deleted','مش قادر أمسح':'Could not delete'
   };
   var DEVICE_EN = function () {
     try { return (navigator.language || 'ar').toLowerCase().indexOf('ar') !== 0; } catch (e) { return false; }
@@ -1095,6 +1100,10 @@
     var l = S.langPref || localStorage.getItem('wa_lang') || 'ar';
     if (l === 'device') return DEVICE_EN() ? 'en' : 'ar';
     return l === 'en' ? 'en' : 'ar';
+  }
+  function langLabel() {
+    var l = S.langPref || localStorage.getItem('wa_lang') || 'ar';
+    return l === 'en' ? 'English' : l === 'device' ? 'حسب الجهاز' : 'العربية';
   }
   function applyLang() {
     var l = currentLang();
@@ -1116,7 +1125,11 @@
     var base = root || document.body; if (!base) return;
     try {
       var w = document.createTreeWalker(base, NodeFilter.SHOW_TEXT, null);
-      var nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+      var nodes = []; while (w.nextNode()) {
+        var par = w.currentNode.parentNode;
+        if (par && /^(SCRIPT|STYLE)$/.test(par.nodeName)) continue;
+        nodes.push(w.currentNode);
+      }
       nodes.forEach(translateNode);
       base.querySelectorAll('[placeholder],[aria-label],[title]').forEach(function (el) {
         ['placeholder', 'aria-label', 'title'].forEach(function (a) {
@@ -1131,7 +1144,7 @@
   /* hard reset once per build: drop old service workers and caches */
   (function hardReset() {
     try {
-      var KEY = 'wa_reset_v', CUR = '21';
+      var KEY = 'wa_reset_v', CUR = '24';
       if (localStorage.getItem(KEY) === CUR) return;
       localStorage.setItem(KEY, CUR);
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
