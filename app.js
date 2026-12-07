@@ -1106,6 +1106,38 @@
     } catch (e) { }
   }
 
+
+  /* hard reset once per build: drop old service workers and caches */
+  (function hardReset() {
+    try {
+      var KEY = 'wa_reset_v', CUR = '21';
+      if (localStorage.getItem(KEY) === CUR) return;
+      localStorage.setItem(KEY, CUR);
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () { });
+      }
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () { });
+      }
+    } catch (e) { }
+  })();
+
+  /* watchdog: never sit on a blank screen */
+  setTimeout(function () {
+    var r = document.getElementById('root');
+    var painted = r && r.innerHTML && r.innerHTML.replace(/\s/g, '').length > 150;
+    if (painted) return;
+    elog('watchdog: nothing painted');
+    var tried = false;
+    try { tried = sessionStorage.getItem('wa_wd') === '1'; sessionStorage.setItem('wa_wd', '1'); } catch (e) { }
+    if (!tried) {
+      try { if (window.caches && caches.keys) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }); } catch (e) { }
+      location.replace(location.pathname + '?wd=' + Date.now());
+    } else {
+      fatal('التطبيق مش قادر يفتح. اقفل التطبيق وافتحه تاني، ولو المشكلة كملت ابعتلنا سجل الأخطاء من القائمة.');
+    }
+  }, 6000);
+
   var savedTheme = localStorage.getItem('wa_theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
   try { applyLang(); } catch (e) { }
   if (!CFG || !CFG.url || !CFG.anon) {
