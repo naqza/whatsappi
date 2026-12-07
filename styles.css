@@ -790,3 +790,8 @@ html[data-theme="dark"] .chat-row .name{color:#EAF4EE}
 .fab.cam svg{width:26px;height:26px;color:#fff}
 .fab-plus{position:absolute;top:-4px;left:-4px;width:20px;height:20px;border-radius:50%;background:#fff;color:#128C7E;font-style:normal;
   font-size:15px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+
+/* real-app feel: nothing is selectable except what he types or copies */
+html,body,.app,.sheet,.viewer,.set-screen,.sub-screen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,[contenteditable="true"],pre,.selectable{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,a{-webkit-user-drag:none;user-drag:none}
