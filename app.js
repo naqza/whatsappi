@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var CFG = window.WHATSAPPI_CONFIG || {};
+  var APP_VER = '1.0 (build 9)';
   var API = CFG.url, ANON = CFG.anon;
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
 
@@ -58,6 +59,26 @@
     mic: '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     lock: '<rect x="4.5" y="10" width="15" height="10" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7.6a4 4 0 018 0V10" fill="none" stroke="currentColor" stroke-width="1.8"/>'
   };
+  Object.assign(IC, {
+    dev: '<rect x="3" y="4" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="17" y="9" width="4.5" height="11" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+    key: '<circle cx="8" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11.6 12H21M18 12v3.2M15 12v2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    lock: '<rect x="4.5" y="10" width="15" height="10" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7.6a4 4 0 018 0V10" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+    lists: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8.6" cy="10" r="1.7" fill="currentColor"/><path d="M12.4 9.6h5M12.4 13.4h5M6.4 15.6h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+    chatline: '<path d="M4 6.4h16v9.2H9.6L5.4 19v-3.4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 10.4h8M8 12.8h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+    palette: '<path d="M12 3.4a8.6 8.6 0 100 17.2c1.4 0 1.9-1 1.5-2-.5-1.3.4-2.2 1.8-2.2h1.6a3.1 3.1 0 003.1-3.1C20.9 7.4 17 3.4 12 3.4z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8.6" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.8" r="1.2" fill="currentColor"/><circle cx="15.4" cy="10" r="1.2" fill="currentColor"/>',
+    cast: '<path d="M3.6 8.4a13 13 0 0113 13M3.6 13.6a7.8 7.8 0 017.8 7.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="3.6" y="17.4" width="3.4" height="3.4" rx="1" fill="currentColor"/><path d="M14 4.4h6.4v12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    cal: '<rect x="3.6" y="5.4" width="16.8" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.6 9.8h16.8M8 3.6v3.4M16 3.6v3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    bell: '<path d="M12 3.6a5.6 5.6 0 015.6 5.6v4l1.8 3H4.6l1.8-3v-4A5.6 5.6 0 0112 3.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 19.2a2.2 2.2 0 004 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    db: '<path d="M20 7.4c0 1.9-3.6 3.4-8 3.4S4 9.3 4 7.4 7.6 4 12 4s8 1.5 8 3.4z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 7.4v9.2c0 1.9 3.6 3.4 8 3.4s8-1.5 8-3.4V7.4" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+    access: '<circle cx="12" cy="4.6" r="2" fill="currentColor"/><path d="M12 7.6v7M6.4 10.4h11.2M8.6 20l3.4-5.4 3.4 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    globe: '<circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.6 12h16.8M12 3.6c2.4 2.4 3.6 5.3 3.6 8.4s-1.2 6-3.6 8.4c-2.4-2.4-3.6-5.3-3.6-8.4S9.6 6 12 3.6z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+    help: '<circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.6 9.6a2.5 2.5 0 114.3 2.2c-.9.7-1.9 1.3-1.9 2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/>',
+    invite: '<circle cx="9" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2.8 19.4c.7-3.2 3.2-5 6.2-5s5.5 1.8 6.2 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17.4 8.6h4M19.4 6.6v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    update: '<rect x="6" y="2.6" width="12" height="18.8" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.4 15.6l2 2 3.4-3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    qr: '<rect x="3.6" y="3.6" width="6.4" height="6.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3.6" width="6.4" height="6.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3.6" y="14" width="6.4" height="6.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M14 14h2.6v2.6H14zM17.8 17.8h2.6v2.6h-2.6z" fill="currentColor"/>',
+    edit: '<path d="M4 20l.9-4 11-11a2 2 0 012.8 0l.3.3a2 2 0 010 2.8l-11 11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+    chev: '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'
+  });
   function svg(p, cls) { return '<svg class="' + (cls || 'icon') + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + p + '</svg>'; }
   function av(o, cls) {
     var initial = (o.name || '?').trim().charAt(0);
@@ -133,7 +154,7 @@
     catch (e) { S.token = null; localStorage.removeItem('wa_token'); render(); return; }
     render(); loadChats(); loadStories(); startChatsPoll();
   }
-  function logout() { S.token = null; S.me = null; localStorage.removeItem('wa_token'); stopPolls(); render(); }
+  function logout() { S.token = null; S.me = null; S.screen = null; S.screenVal = null; localStorage.removeItem('wa_token'); stopPolls(); render(); }
 
   /* ---------- data ---------- */
   async function loadChats() {
@@ -208,6 +229,7 @@
     var root = $('#root');
     if (!S.me) { root.innerHTML = authScreen(); return; }
     if (S.viewer) { root.innerHTML = shell(); renderViewer(); return; }
+    if (S.screen) { root.innerHTML = screenHtml(); return; }
     if (S.demo) { root.innerHTML = demoChatScreen(S.demo); return; }
     if (S.chat) { root.innerHTML = chatScreen(); renderMsgs(); wireComposer(); return; }
     root.innerHTML = shell();
@@ -278,6 +300,171 @@
     return '<div class="status-wrap"><div class="st-title">الحالة</div>' + mineRow +
       '<div class="st-title" style="margin-top:18px">التحديثات</div>' + list + '</div>';
   }
+
+  /* ---------- settings screens ---------- */
+  var PRIV_LABEL = { everyone: 'الكل', contacts: 'جهات الاتصال', nobody: 'لا أحد' };
+  function setRow(icon, title, sub, act, val) {
+    return '<button class="set-item" data-act="' + act + '"' + (val ? ' data-v="' + esc(val) + '"' : '') + '>' +
+      svg(IC[icon] || IC.dots, 'icon ln') +
+      '<span class="si-tx"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>';
+  }
+  function subScreen(title, body) {
+    return '<div class="sub-screen"><div class="sub-head">' +
+      '<button class="tb-btn back-btn" data-act="set-back" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button>' +
+      '<h1>' + esc(title) + '</h1></div><div class="sub-body">' + body + '</div></div>';
+  }
+  async function loadSettings() {
+    try { S.settings = await api('my_settings', { p_token: S.token }); } catch (e) { S.settings = S.settings || null; }
+  }
+  function settingsScreen() {
+    var me = S.me || {};
+    var rows =
+      setRow('dev', 'الأجهزة المرتبطة', 'استخدم WhatsAppi على أجهزة تانية', 'set-soon', 'الأجهزة المرتبطة|الربط بين الأجهزة مش متاح في النسخة الحالية. الحساب بيفتح على جهاز واحد في المرة.') +
+      setRow('key', 'الحساب', 'رقمك، تسجيل الخروج', 'set-account') +
+      setRow('lock', 'الخصوصية', 'آخر ظهور، صورة البروفايل، النبذة، الحالة', 'set-privacy') +
+      setRow('lists', 'القوائم', 'نظّم الناس والمجموعات', 'set-soon', 'القوائم|القوائم محتاجة المجموعات، ولسه بتتبني.') +
+      setRow('chatline', 'المحادثات', 'سجل المحادثات والنسخ الاحتياطي', 'set-soon', 'المحادثات|النسخ الاحتياطي مش متاح. المحادثات محفوظة على السيرفر وبتظهر لما تسجل دخول.') +
+      setRow('palette', 'المظهر', 'ثيم التطبيق', 'set-appearance') +
+      setRow('cast', 'البث', 'إدارة القوائم وإرسال بث', 'set-soon', 'البث|البث محتاج القوائم، ولسه بيتبني.') +
+      setRow('cal', 'الأحداث', 'شوف الأحداث واعملها', 'set-soon', 'الأحداث|الأحداث مش موجودة في النسخة الحالية.') +
+      setRow('bell', 'الإشعارات', 'إشعارات الرسائل والمكالمات', 'set-soon', 'الإشعارات|الإشعارات مش شغالة جوه التطبيق دلوقتي. لو فتحت WhatsAppi من كروم كتطبيق ويب، الإشعارات بتشتغل من إعدادات الموقع.') +
+      setRow('db', 'الحفظ والبيانات', 'استهلاك الشبكة والتحميل التلقائي', 'set-soon', 'الحفظ والبيانات|التحميل التلقائي مش متاح للتحكم فيه دلوقتي. الصور والفيديوهات بتتحمل لما تفتحها.') +
+      setRow('access', 'إمكانية الوصول', 'تباين أعلى وحجم خط', 'set-soon', 'إمكانية الوصول|التحكم في حجم الخط مش متاح. تقدر تكبّر الخط من إعدادات الموبايل نفسه.') +
+      setRow('globe', 'لغة التطبيق', 'العربية', 'set-lang') +
+      setRow('help', 'المساعدة والدعم', 'تواصل معانا', 'set-help') +
+      setRow('invite', 'ادعُ صديقًا', 'ابعتلهم لينك WhatsAppi', 'set-invite') +
+      setRow('update', 'تحديثات التطبيق', 'النسخة الحالية', 'set-updates');
+    return '<div class="set-screen">' +
+      '<div class="set-band"><div class="set-topbar">' +
+        '<button class="tb-btn back-btn" data-act="set-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button>' +
+        '<div class="spacer"></div>' +
+        '<button class="tb-btn" data-act="new-chat" aria-label="بحث">' + svg(IC.search, 'icon sm') + '</button>' +
+        '<button class="tb-btn" data-act="set-qr" aria-label="كود QR">' + svg(IC.qr, 'icon sm') + '</button>' +
+        '<button class="tb-btn" data-act="set-profile" aria-label="تعديل">' + svg(IC.edit, 'icon sm') + '</button>' +
+      '</div><div class="set-avatar">' + av(me, 'xl') + '</div></div>' +
+      '<div class="set-card2"><button class="set-name" data-act="set-profile">' + esc(me.name || '') + svg(IC.chev, 'icon xs') + '</button>' +
+      '<div class="set-list">' + rows + '</div>' +
+      '<div class="set-fine">WhatsAppi · نسخة ' + esc(APP_VER) + '</div></div></div>';
+  }
+  function profileScreen() {
+    var me = S.me || {};
+    return subScreen('البروفايل',
+      '<div class="prof-wrap"><button class="prof-av" data-act="av-pick">' + av(me, 'xl') +
+      '<span class="prof-cam">' + svg(IC.camera, 'icon sm') + '</span></button>' +
+      '<input type="file" id="av-in" accept="image/*" hidden>' +
+      '<label class="lbl">الاسم</label><div class="input"><input id="pf-name" value="' + esc(me.name || '') + '"></div>' +
+      '<label class="lbl">النبذة</label><div class="input"><input id="pf-bio" value="' + esc(me.bio || '') + '" placeholder="اكتب حاجة عنك"></div>' +
+      '<button class="btn" data-act="set-save-profile">حفظ</button>' +
+      '<div class="fine">الصورة والاسم والنبذة بيظهروا في المحادثات والتحديثات على طول.</div></div>');
+  }
+  function privacyScreen() {
+    var st = S.settings || {};
+    function row(key, title, sub, field) {
+      return '<button class="set-item" data-act="set-priv-sheet" data-v="' + key + '">' + svg(IC[key === 'last_seen' ? 'access' : key === 'photo' ? 'invite' : key === 'about' ? 'help' : 'status'], 'icon ln') +
+        '<span class="si-tx"><b>' + title + '</b><small>' + sub + '</small></span>' +
+        '<span class="set-val">' + PRIV_LABEL[st[field] || 'everyone'] + '</span></button>';
+    }
+    return subScreen('الخصوصية',
+      '<div class="set-list card">' +
+      row('last_seen', 'آخر ظهور', 'مين يشوف آخر مرة كنت متصل', 'last_seen_privacy') +
+      row('photo', 'صورة البروفايل', 'مين يشوف صورتك', 'photo_privacy') +
+      row('about', 'النبذة', 'مين يشوف النبذة بتاعتك', 'about_privacy') +
+      row('status', 'الحالة', 'مين يشوف تحديثات الحالة', 'status_privacy') +
+      '</div><div class="fine">الاختيار بيتطبق فعلاً: اللي مش مسموح له مش هيشوف الحاجة في التطبيق بتاعه.</div>');
+  }
+  function accountScreen() {
+    var st = S.settings || {}, me = S.me || {};
+    return subScreen('الحساب',
+      '<div class="set-list card">' +
+      '<div class="set-item static"><span class="si-tx"><b>رقم الموبايل</b><small>+' + esc((st.phone || me.phone || '')) + '</small></span></div>' +
+      '<div class="set-item static"><span class="si-tx"><b>كلمة السر</b><small>متخزنة مشفرة على السيرفر. تغييرها من هنا لسه مش متاح.</small></span></div>' +
+      '</div>' +
+      '<button class="btn danger" data-act="set-logout">تسجيل الخروج</button>' +
+      '<div class="fine">تسجيل الخروج بيمسح الجلسة من الجهاز ويرجعك لشاشة الدخول.</div>');
+  }
+  function appearanceScreen() {
+    var dark = document.documentElement.dataset.theme === 'dark';
+    return subScreen('المظهر',
+      '<div class="set-list card">' +
+      '<button class="set-item" data-act="set-theme"><span class="si-tx"><b>الوضع الغامق</b><small>' + (dark ? 'مشغل' : 'مقفول') + '</small></span>' +
+      '<span class="set-sw' + (dark ? ' on' : '') + '"><i></i></span></button>' +
+      '</div><div class="fine">الوضع الغامق بيتحفظ على الجهاز.</div>');
+  }
+  function langScreen() {
+    return subScreen('لغة التطبيق',
+      '<div class="set-list card"><div class="set-item static"><span class="si-tx"><b>العربية</b><small>اللغة الوحيدة المتاحة دلوقتي. الإنجليزية هتتضاف بعدين.</small></span>' +
+      '<span class="set-val">مختارة</span></div></div>');
+  }
+  function helpScreen() {
+    return subScreen('المساعدة والدعم',
+      '<div class="set-list card"><div class="set-item static"><span class="si-tx"><b>عندك مشكلة؟</b><small>ابعتلنا وصف المشكلة من نفس الرقم اللي مسجل بيه، وهنرد عليك.</small></span></div></div>' +
+      '<div class="fine">مفيش مركز مساعدة أونلاين لسه.</div>');
+  }
+  function inviteScreen() {
+    return subScreen('ادعُ صديقًا',
+      '<div class="set-list card"><div class="set-item static"><span class="si-tx"><b>لينك WhatsAppi</b><small>https://naqza.github.io/whatsappi/</small></span></div></div>' +
+      '<button class="btn" data-act="set-invite-copy">انسخ اللينك</button>' +
+      '<button class="btn ghost" data-act="set-invite-share">شارك اللينك</button>');
+  }
+  function updatesScreen() {
+    return subScreen('تحديثات التطبيق',
+      '<div class="set-list card"><div class="set-item static"><span class="si-tx"><b>النسخة الحالية</b><small>' + esc(APP_VER) + '</small></span></div>' +
+      '<div class="set-item static"><span class="si-tx"><b>التحديث</b><small>التطبيق بيحدّث نفسه لما تفتحه وهو متصل.</small></span></div></div>' +
+      '<button class="btn" data-act="set-check-update">تحقق من التحديث دلوقتي</button>');
+  }
+  function soonScreen(val) {
+    var parts = String(val || '').split('|');
+    return subScreen(parts[0] || 'لسه بتتبني', '<div class="soon-box"><b>لسه بتتبني</b><p>' + esc(parts[1] || 'الحاجة دي مش متاحة في النسخة الحالية.') + '</p></div>');
+  }
+  function screenHtml() {
+    switch (S.screen) {
+      case 'settings': return settingsScreen();
+      case 'profile': return profileScreen();
+      case 'privacy': return privacyScreen();
+      case 'account': return accountScreen();
+      case 'appearance': return appearanceScreen();
+      case 'lang': return langScreen();
+      case 'help': return helpScreen();
+      case 'invite': return inviteScreen();
+      case 'updates': return updatesScreen();
+      case 'qr': return soonScreen('كود QR|كود QR لربط الأجهزة لسه مش متاح.');
+      case 'soon': return soonScreen(S.screenVal);
+      default: return settingsScreen();
+    }
+  }
+  function openScreen(name, val) {
+    S.screen = name; S.screenVal = val || null; render();
+    if (name === 'profile' || name === 'settings' || name === 'privacy' || name === 'account') {
+      loadSettings().then(function () { if (S.screen) render(); });
+    }
+    if (name === 'profile') {
+      setTimeout(function () {
+        var f = document.getElementById('av-in');
+        if (f) f.addEventListener('change', function () { if (f.files && f.files[0]) setAvatar(f.files[0]); f.value = ''; });
+      }, 60);
+    }
+  }
+  async function setAvatar(file) {
+    if (file.size > 5 * 1024 * 1024) { toast('الصورة كبيرة، أقصى حجم ٥ ميجا'); return; }
+    toast('جاري الرفع…');
+    try {
+      var url = await uploadMedia(file);
+      S.me = await api('update_me', { p_token: S.token, p_avatar: url });
+      toast('اتحفظت'); render();
+    } catch (e) { toast('الصورة ماراحتش، جرب تاني'); }
+  }
+  function privSheet(key) {
+    var st = S.settings || {};
+    var cur = st[{ last_seen: 'last_seen_privacy', photo: 'photo_privacy', about: 'about_privacy', status: 'status_privacy' }[key]] || 'everyone';
+    var titles = { last_seen: 'آخر ظهور', photo: 'صورة البروفايل', about: 'النبذة', status: 'الحالة' };
+    var body = ['everyone', 'contacts', 'nobody'].map(function (v) {
+      return '<button class="set-item" data-act="set-priv" data-v="' + key + '|' + v + '"><span class="si-tx"><b>' + PRIV_LABEL[v] + '</b></span>' +
+        (cur === v ? '<span class="set-val">✓</span>' : '') + '</button>';
+    }).join('');
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button><h2>' + (titles[key] || '') + '</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body" style="padding:0">' + body + '</div>', 'sheet-priv');
+  }
+
   function soonTab(title, msg) {
     return '<div class="empty"><b>' + esc(title) + '</b>' + esc(msg) + '</div>';
   }
@@ -540,11 +727,59 @@
       case 'auth-mode': S.authMode = val; render(); break;
       case 'auth-go': doAuth(); break;
       case 'tab': S.tab = val; closeSheets(); render(); if (val === 'status') loadStories(); break;
-      case 'tab-search': case 'tab-camera': toast('البحث والكاميرا هيتعملوا في التحديث الجاي'); break;
+      case 'tab-search': newChat(); break;
+      case 'tab-camera': postStatusSheet(); setTimeout(function () { var c2 = document.getElementById('st-cam-in'); if (c2) { c2.value = ''; c2.click(); } }, 250); break;
       case 'main-menu': mainMenu(); break;
       case 'sheet-close': closeSheets(); break;
       case 'new-chat': closeSheets(); newChat(); break;
-      case 'go-settings': closeSheets(); S.tab = 'me'; render(); break;
+      case 'go-settings': S.screen = 'settings'; closeSheets(); openScreen('settings'); break;
+      case 'set-close': S.screen = null; S.screenVal = null; render(); break;
+      case 'set-back': S.screen = (S.screen === 'settings' || !S.screen) ? null : 'settings'; S.screenVal = null; render(); break;
+      case 'set-profile': openScreen('profile'); break;
+      case 'set-privacy': openScreen('privacy'); break;
+      case 'set-account': openScreen('account'); break;
+      case 'set-appearance': openScreen('appearance'); break;
+      case 'set-lang': openScreen('lang'); break;
+      case 'set-help': openScreen('help'); break;
+      case 'set-invite': openScreen('invite'); break;
+      case 'set-updates': openScreen('updates'); break;
+      case 'set-qr': openScreen('qr'); break;
+      case 'set-soon': openScreen('soon', val); break;
+      case 'set-priv-sheet': privSheet(val); break;
+      case 'set-priv': {
+        var pv = String(val).split('|');
+        try { S.settings = await api('set_privacy', { p_token: S.token, p_key: pv[0], p_value: pv[1] }); closeSheets(); toast('اتحفظ'); render(); }
+        catch (e) { toast('مش قادر أحفظ، جرب تاني'); }
+        break;
+      }
+      case 'set-save-profile': {
+        var pn = (document.getElementById('pf-name') || {}).value || '', pb = (document.getElementById('pf-bio') || {}).value || '';
+        try { S.me = await api('update_me', { p_token: S.token, p_name: pn, p_bio: pb }); toast('اتحفظ'); S.screen = 'settings'; render(); }
+        catch (e) { toast('مش قادر أحفظ، جرب تاني'); }
+        break;
+      }
+      case 'av-pick': { var af = document.getElementById('av-in'); if (af) { af.value = ''; af.click(); } break; }
+      case 'set-theme': {
+        var dk = document.documentElement.dataset.theme === 'dark';
+        document.documentElement.dataset.theme = dk ? 'light' : 'dark';
+        localStorage.setItem('wa_theme', dk ? 'light' : 'dark'); render(); break;
+      }
+      case 'set-logout': logout(); break;
+      case 'set-invite-copy': {
+        try { await navigator.clipboard.writeText('https://naqza.github.io/whatsappi/'); toast('اتنسخ'); } catch (e) { toast('مش قادر أنسخ، اختار اللينك بصباعك'); }
+        break;
+      }
+      case 'set-invite-share': {
+        if (navigator.share) { try { await navigator.share({ title: 'WhatsAppi', text: 'جرّب WhatsAppi', url: 'https://naqza.github.io/whatsappi/' }); } catch (e) { } }
+        else toast('المشاركة مش متاحة هنا، انسخ اللينك');
+        break;
+      }
+      case 'set-check-update': {
+        try { if (navigator.serviceWorker) { var rg = await navigator.serviceWorker.getRegistration(); if (rg) await rg.update(); } toast('بنحّث التطبيق…'); setTimeout(function () { location.reload(); }, 900); }
+        catch (e) { toast('مش قادر أتحقق دلوقتي'); }
+        break;
+      }
+      case 'go-settings-old': closeSheets(); S.tab = 'me'; render(); break;
       case 'open-chat': { var row = S.chats.filter(function (c) { return c.chat_id === val; })[0]; if (row) openChat(row); break; }
       case 'start-chat': {
         closeSheets();
