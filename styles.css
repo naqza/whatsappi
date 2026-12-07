@@ -795,3 +795,11 @@ html[data-theme="dark"] .chat-row .name{color:#EAF4EE}
 html,body,.app,.sheet,.viewer,.set-screen,.sub-screen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,[contenteditable="true"],pre,.selectable{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,a{-webkit-user-drag:none;user-drag:none}
+
+/* ---------- left-to-right layout ---------- */
+html[dir="ltr"] .back-btn svg{transform:scaleX(-1)}
+html[dir="ltr"] .set-name{flex-direction:row}
+html[dir="ltr"] .chat-row .last{flex-direction:row-reverse;justify-content:flex-end}
+html[dir="ltr"] .viewer .bars{direction:ltr}
+html[dir="ltr"] .stp-cap input,html[dir="ltr"] .home-search input{text-align:left}
+html[dir="ltr"] .chip.plus{margin-inline-start:auto}
