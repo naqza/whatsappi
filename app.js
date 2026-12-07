@@ -152,7 +152,7 @@
       var r = S.authMode === 'signup' ? await api('signup', { p_phone: phone, p_pass: pass, p_name: name })
         : await api('login', { p_phone: phone, p_pass: pass });
       S.token = r.token; localStorage.setItem('wa_token', r.token); S.me = r.account;
-      await boot();
+      await boot().catch(function (e) { fatal((e && e.message) || 'boot error'); });
     } catch (e) {
       var c = e && e.code;
       fail(c === 'taken' ? 'الرقم ده مسجل قبل كده، جرب تدخل بيه' : c === 'bad' ? 'الرقم أو كلمة السر غلط' : c === 'phone' ? 'اكتب رقم موبايل مصري صح' : c === 'pass' ? 'كلمة السر لازم 6 حروف أو أرقام' : 'حصلت مشكلة، جرب تاني');
@@ -1112,6 +1112,6 @@
     elog('config missing');
     fatal('إعدادات التطبيق مش موجودة. اقفل التطبيق وافتحه تاني.');
   } else {
-    try { boot(); } catch (e) { elog('boot: ' + (e && e.message)); fatal((e && e.message) || 'boot error'); }
+    boot().catch(function (e) { elog('boot: ' + (e && e.message)); fatal((e && e.message) || 'boot error'); });
   }
 })();
