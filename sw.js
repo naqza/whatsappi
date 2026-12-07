@@ -1,5 +1,5 @@
-var CACHE = 'whatsappi-26';
-var SHELL = ['./', './index.html', './styles.css?v=26', './app.js?v=26', './config.js?v=26', './manifest.webmanifest', './icons/wa-192.png', './icons/wa-512.png'];
+var CACHE = 'whatsappi-27';
+var SHELL = ['./', './index.html', './styles.css?v=27', './app.js?v=27', './config.js?v=27', './manifest.webmanifest', './icons/wa-192.png', './icons/wa-512.png'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () { }); })); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) { return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
