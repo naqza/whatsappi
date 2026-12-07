@@ -1,7 +1,7 @@
 
 (function () {
   'use strict';
-  var CFG = window.WHATSAPPI_CONFIG || {};
+  var CFG = window.WHATSAPPI_CONFIG || window.CHATNA_CONFIG || window.APP_CONFIG || {};
   var APP_VER = '1.0 (build 9)';
   var API = CFG.url, ANON = CFG.anon;
   var S = { stories: [], viewer: null, vIdx: 0, vTimer: null, token: localStorage.getItem('wa_token') || null, me: null, chats: [], chat: null, msgs: [], tab: 'chats', people: [], poll: null, chatsPoll: null, authMode: 'login', lastAt: null };
@@ -86,6 +86,17 @@
     var style = 'background:linear-gradient(160deg,hsl(' + hue + ',62%,58%),hsl(' + ((hue + 26) % 360) + ',58%,44%))';
     if (o.avatar_path) return '<span class="av ' + (cls || '') + '"><img src="' + esc(o.avatar_path) + '" alt=""></span>';
     return '<span class="av ' + (cls || '') + '" style="' + style + '">' + esc(initial) + '</span>';
+  }
+  function fatal(msg) {
+    try {
+      var r = document.getElementById('root');
+      if (!r) return;
+      r.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:#F2F6F3;font-family:inherit">' +
+        '<div style="width:64px;height:64px;border-radius:20px;background:#E4F3E9;display:grid;place-items:center;margin-bottom:16px;font-size:26px">!</div>' +
+        '<b style="font-size:18px;color:#0B1F1A;margin-bottom:8px">حصلت مشكلة في التحميل</b>' +
+        '<div style="font-size:13px;color:#5C7268;line-height:1.6;margin-bottom:18px;max-width:320px;word-break:break-word">' + esc(String(msg || 'خطأ غير معروف')).slice(0, 300) + '</div>' +
+        '<button onclick="location.reload()" style="background:#128C7E;color:#fff;border:0;border-radius:16px;padding:14px 28px;font:inherit;font-weight:700">جرب تاني</button></div>';
+    } catch (e) { }
   }
   function toast(m) {
     var t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
@@ -1096,6 +1107,11 @@
   }
 
   var savedTheme = localStorage.getItem('wa_theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
-  applyLang();
-  boot();
+  try { applyLang(); } catch (e) { }
+  if (!CFG || !CFG.url || !CFG.anon) {
+    elog('config missing');
+    fatal('إعدادات التطبيق مش موجودة. اقفل التطبيق وافتحه تاني.');
+  } else {
+    try { boot(); } catch (e) { elog('boot: ' + (e && e.message)); fatal((e && e.message) || 'boot error'); }
+  }
 })();
