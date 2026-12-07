@@ -507,7 +507,7 @@
     }
   }
   function openScreen(name, val) {
-    S.screen = name; S.screenVal = val || null; render();
+    S.screen = name; S.screenVal = val || null; render(); navPush('screen');
     if (name === 'profile' || name === 'settings' || name === 'privacy' || name === 'account') {
       loadSettings().then(function () { if (S.screen) render(); });
     }
@@ -774,7 +774,7 @@
     var s = document.createElement('div'); s.className = 'sheet bottom'; s.id = id || 'sheet-x'; s.innerHTML = html;
     document.body.appendChild(d); document.body.appendChild(s);
     localize(s);
-    syncBack();
+    navPush('sheet');
   }
   function closeSheets() {
     document.querySelectorAll('.sheet.bottom').forEach(function (x) { x.remove(); });
@@ -805,17 +805,23 @@
     switch (act) {
       case 'auth-mode': S.authMode = val; render(); break;
       case 'auth-go': doAuth(); break;
-      case 'tab': S.tab = val; closeSheets(); render(); if (val === 'status') loadStories(); break;
+      case 'tab': {
+        var wasChats = S.tab === 'chats';
+        S.tab = val; closeSheets(); render();
+        if (val === 'status') loadStories();
+        if (wasChats && val !== 'chats') navPush('tab');
+        break;
+      }
       case 'tab-search': newChat(); break;
       case 'tab-camera': postStatusSheet(); setTimeout(function () { var c2 = document.getElementById('st-cam-in'); if (c2) { c2.value = ''; c2.click(); } }, 250); break;
       case 'home-filter': S.filter = val; render(); break;
       case 'main-menu': mainMenu(); break;
       case 'show-log': closeSheets(); setTimeout(showLog, 120); break;
-      case 'sheet-close': closeSheets(); break;
+      case 'sheet-close': uiBack(); break;
       case 'new-chat': closeSheets(); newChat(); break;
       case 'go-settings': S.screen = 'settings'; closeSheets(); openScreen('settings'); break;
-      case 'set-close': S.screen = null; S.screenVal = null; render(); break;
-      case 'set-back': S.screen = (S.screen === 'settings' || !S.screen) ? null : 'settings'; S.screenVal = null; render(); break;
+      case 'set-close': uiBack(); break;
+      case 'set-back': uiBack(); break;
       case 'set-profile': openScreen('profile'); break;
       case 'set-privacy': openScreen('privacy'); break;
       case 'set-account': openScreen('account'); break;
@@ -876,9 +882,9 @@
         catch (err) { toast('مش قادر أفتح الشات، جرب تاني'); }
         break;
       }
-      case 'open-demo': S.demo = DEMO.filter(function (x) { return x.id === val; })[0]; render(); break;
-      case 'close-demo': S.demo = null; render(); break;
-      case 'close-chat': S.chat = null; stopPolls(); startChatsPoll(); loadChats(); render(); break;
+      case 'open-demo': S.demo = DEMO.filter(function (x) { return x.id === val; })[0]; render(); navPush('chat'); break;
+      case 'close-demo': uiBack(); break;
+      case 'close-chat': uiBack(); break;
       case 'send': sendMsg(); break;
       case 'attach': { var fi = document.querySelector('#media-in'); if (fi) { fi.value = ''; fi.click(); } break; }
       case 'post-status': postStatusSheet(); break;
@@ -911,9 +917,9 @@
         catch (e) { toast('الحالة منتشرتش، جرب تاني'); }
         break;
       }
-      case 'open-status': openStatus(val); break;
-      case 'open-status-mine': openMyStatus(); break;
-      case 'close-viewer': closeViewer(); break;
+      case 'open-status': openStatus(val); navPush('viewer'); break;
+      case 'open-status-mine': openMyStatus(); navPush('viewer'); break;
+      case 'close-viewer': uiBack(); break;
       case 'story-next': {
         if (!S.viewer) break;
         if (S.viewer.idx < S.viewer.group.stories.length - 1) { S.viewer.idx++; renderViewer(); }
@@ -966,26 +972,41 @@
     if (S.screen) return 'screen';
     if (S.demo) return 'demo';
     if (S.chat) return 'chat';
+    if (S.tab && S.tab !== 'chats') return 'tab';
     return null;
   }
   function closeViewer() { stopViewerTicker(); S.viewer = null; render(); loadStories(); }
-  window.__waBack = function () {
+  function unwind() {
     var t = backTarget();
     elog('back press -> ' + (t ? 'closing ' + t : 'nothing to close (root)'));
-    elog('back: ' + (t || 'root'));
     if (t === 'viewer') { closeViewer(); return true; }
     if (t === 'sheet') { closeSheets(); return true; }
     if (t === 'screen') { S.screen = (S.screen === 'settings') ? null : 'settings'; S.screenVal = null; render(); return true; }
     if (t === 'demo') { S.demo = null; render(); return true; }
     if (t === 'chat') { S.chat = null; stopPolls(); startChatsPoll(); loadChats(); render(); return true; }
+    if (t === 'tab') { S.tab = 'chats'; render(); return true; }
     return false;
-  };
-  window.__waLog = function (m) { elog(m); };
+  }
+  window.__waBack = function () { return unwind(); };
+  function navPush(kind) {
+    try { history.pushState({ wa: kind || 1 }, ''); } catch (e) { }
+    syncBack();
+  }
+  function uiBack() {
+    try {
+      if (history.state && history.state.wa) { history.back(); return; }
+    } catch (e) { }
+    unwind();
+  }
+  window.addEventListener('popstate', function () { unwind(); });
   function syncBack() {
     var t = backTarget();
+    var hist = false;
+    try { hist = !!(history.state && history.state.wa); } catch (e) { }
     try {
       if (window.WaNative && WaNative.setBackAvailable) WaNative.setBackAvailable(!!t);
-      if (window.WaNative && WaNative.setCanExit) WaNative.setCanExit(!t);
+      if (window.WaNative && WaNative.setCanGoBack) WaNative.setCanGoBack(hist);
+      if (window.WaNative && WaNative.setCanExit) WaNative.setCanExit(!t && !hist);
     } catch (e) { }
   }
   function showLog() {
