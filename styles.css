@@ -783,3 +783,10 @@ html[data-theme="dark"] .chip{background:#101C17;border-color:#22332B;color:#C9D
 html[data-theme="dark"] .chip.on{background:#123A2A;border-color:#123A2A;color:#7FE3AE}
 html[data-theme="dark"] .chat-row{border-color:#16241E}
 html[data-theme="dark"] .chat-row .name{color:#EAF4EE}
+.st-title{display:flex;align-items:center;gap:8px}
+.st-lock{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#EFF3F1;color:#5C7268}
+.st-label{font-size:12.5px;font-weight:700;color:#6C8279;padding:16px 16px 6px}
+.fab.cam{background:#25D366;display:grid;place-items:center;position:fixed}
+.fab.cam svg{width:26px;height:26px;color:#fff}
+.fab-plus{position:absolute;top:-4px;left:-4px;width:20px;height:20px;border-radius:50%;background:#fff;color:#128C7E;font-style:normal;
+  font-size:15px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
