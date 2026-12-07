@@ -227,6 +227,7 @@
   /* ---------- render ---------- */
   function render() {
     var root = $('#root');
+    setTimeout(syncBack, 0);
     if (!S.me) { root.innerHTML = authScreen(); return; }
     if (S.viewer) { root.innerHTML = shell(); renderViewer(); return; }
     if (S.screen) { root.innerHTML = screenHtml(); return; }
@@ -234,6 +235,8 @@
     if (S.chat) { root.innerHTML = chatScreen(); renderMsgs(); wireComposer(); return; }
     root.innerHTML = shell();
     if (S.tab === 'chats' && !S.screen) wireHome();
+    wireLongPress();
+    syncBack();
   }
   function shell() {
     var title = { chats: 'WhatsAppi', status: 'التحديثات', communities: 'المجتمعات', calls: 'المكالمات', me: 'الإعدادات' }[S.tab] || 'WhatsAppi';
@@ -297,6 +300,17 @@
     return '<div class="home"><div class="home-search">' + svg(IC.search, 'icon sm') +
       '<input id="home-q" placeholder="ابحث" value="' + esc(S.q || '') + '" autocomplete="off"></div>' + chips +
       '<div class="chat-list" id="chat-list">' + rows + '</div></div>';
+  }
+  function wireLongPress() {
+    document.querySelectorAll('.wordmark').forEach(function (el) {
+      if (el._lp) return; el._lp = true;
+      var t = null;
+      function start() { t = setTimeout(function () { elog('log opened'); showLog(); }, 700); }
+      function stop() { if (t) { clearTimeout(t); t = null; } }
+      el.addEventListener('touchstart', start); el.addEventListener('touchend', stop);
+      el.addEventListener('touchmove', stop); el.addEventListener('mousedown', start);
+      el.addEventListener('mouseup', stop); el.addEventListener('mouseleave', stop);
+    });
   }
   function wireHome() {
     var inp = document.getElementById('home-q');
@@ -897,6 +911,44 @@
     document.documentElement.style.setProperty('--sat', '26px');
     document.documentElement.style.setProperty('--sab', '12px');
   }
+
+  /* ---------- diagnostics + native back ---------- */
+  var ELOG = [];
+  function elog(msg) {
+    try {
+      ELOG.push(new Date().toISOString().slice(11, 19) + '  ' + String(msg).slice(0, 300));
+      if (ELOG.length > 40) ELOG.shift();
+    } catch (e) { }
+  }
+  window.addEventListener('error', function (e) { elog((e && e.message) || 'error'); });
+  window.addEventListener('unhandledrejection', function (e) { elog('promise: ' + ((e && e.reason && (e.reason.message || e.reason)) || '?')); });
+  function backTarget() {
+    if (S.viewer) return 'viewer';
+    if (document.querySelector('.sheet.bottom')) return 'sheet';
+    if (S.screen) return 'screen';
+    if (S.demo) return 'demo';
+    if (S.chat) return 'chat';
+    return null;
+  }
+  window.__waBack = function () {
+    var t = backTarget();
+    elog('back: ' + (t || 'root'));
+    if (t === 'viewer') { stopViewerTicker(); S.viewer = null; render(); loadStories(); return true; }
+    if (t === 'sheet') { closeSheets(); return true; }
+    if (t === 'screen') { S.screen = (S.screen === 'settings') ? null : 'settings'; S.screenVal = null; render(); return true; }
+    if (t === 'demo') { S.demo = null; render(); return true; }
+    if (t === 'chat') { S.chat = null; stopPolls(); startChatsPoll(); loadChats(); render(); return true; }
+    return false;
+  };
+  function syncBack() {
+    try { if (window.WaNative && WaNative.setBackAvailable) WaNative.setBackAvailable(!!backTarget()); } catch (e) { }
+  }
+  function showLog() {
+    var txt = ELOG.length ? ELOG.join('\n') : 'مفيش أخطاء مسجلة.';
+    sheet('<div class="sheet-head"><button class="tb-btn back-btn" data-act="sheet-close" aria-label="رجوع">' + svg(IC.back, 'icon sm') + '</button><h2>سجل الأخطاء</h2><div class="spacer"></div></div>' +
+      '<div class="sheet-body"><pre style="white-space:pre-wrap;font-size:12px;line-height:1.6;direction:ltr;text-align:left">' + esc(txt) + '</pre></div>', 'sheet-log');
+  }
+
   var savedTheme = localStorage.getItem('wa_theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
   boot();
 })();
